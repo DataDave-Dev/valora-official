@@ -1,0 +1,49 @@
+import { RecuperarForm } from "./recuperar-form";
+import { ResetPasswordForm } from "./reset-password-form";
+
+type SearchParams = Promise<{
+  paso?: string;
+  token?: string;
+  error?: string;
+}>;
+
+export default async function RecuperarContrasenaPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+  const isReset = params.paso === "reset";
+  const token = params.token ?? "";
+  const invalidToken = params.error === "INVALID_TOKEN";
+
+  if (isReset) {
+    return (
+      <>
+        <header className="space-y-1.5 text-center">
+          <h1 className="text-2xl font-semibold">Restablecer contrasena</h1>
+          <p className="text-sm text-muted-foreground">
+            Ingresa tu nueva contrasena para acceder de nuevo
+          </p>
+        </header>
+        <ResetPasswordForm
+          token={token}
+          invalidToken={invalidToken || token === ""}
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <header className="space-y-1.5 text-center">
+        <h1 className="text-2xl font-semibold">Recuperar contrasena</h1>
+        <p className="text-sm text-muted-foreground">
+          Ingresa tu email y te enviaremos un enlace para restablecer tu
+          contrasena
+        </p>
+      </header>
+      <RecuperarForm />
+    </>
+  );
+}
