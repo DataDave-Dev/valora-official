@@ -4,7 +4,7 @@
 
 **[English version →](./README.md)**
 
-Valora te ayuda a llevar el control de tus finanzas: registra ingresos, gastos, egresos, tarjetas de crédito, préstamos y más, con un alto nivel de detalle. Está pensado para quienes no quieren pagar por una aplicación financiera, pero tampoco quieren llevar todo en Excel.
+Valora te ayuda a llevar el control de tus finanzas: registra ingresos, egresos, tarjetas de crédito, préstamos y más, con un alto nivel de detalle. Está pensado para quienes no quieren pagar por una aplicación financiera, pero tampoco quieren llevar todo en Excel.
 
 ## Visión
 
@@ -15,7 +15,7 @@ Valora te ayuda a llevar el control de tus finanzas: registra ingresos, gastos, 
 
 ## Funciones
 
-- Registro de ingresos, gastos y egresos
+- Registro de ingresos y egresos
 - Control de tarjetas de crédito y préstamos
 - Registros con alto nivel de detalle
 - Categorización y recomendaciones con IA _(planeado)_
