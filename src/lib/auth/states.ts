@@ -13,7 +13,8 @@ export type AuthState =
   | { kind: "error"; message: string }
   | { kind: "success"; destination: string }
   | { kind: "validation_error"; errors: AuthFieldError[] }
-  | { kind: "unverified"; email: string };
+  | { kind: "unverified"; email: string }
+  | { kind: "onboarding_pending"; email: string };
 
 export type AuthAction =
   | { type: "submit" }
@@ -22,7 +23,8 @@ export type AuthAction =
   | { type: "success"; destination: string }
   | { type: "dismiss_error" }
   | { type: "reset" }
-  | { type: "unverified"; email: string };
+  | { type: "unverified"; email: string }
+  | { type: "onboarding_pending"; email: string };
 
 export const initialAuthState: AuthState = { kind: "idle" };
 
@@ -45,6 +47,8 @@ export function authReducer(state: AuthState, action: AuthAction): AuthState {
       return { kind: "idle" };
     case "unverified":
       return { kind: "unverified", email: action.email };
+    case "onboarding_pending":
+      return { kind: "onboarding_pending", email: action.email };
   }
 }
 

@@ -6,10 +6,8 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  initialRequestResetState,
-  requestPasswordResetAction,
-} from "@/lib/auth/backend/handlers/actions";
+import { initialRequestResetState } from "@/lib/auth/backend/handlers/form-states";
+import { requestPasswordResetAction } from "@/lib/auth/backend/handlers/actions";
 
 function FieldError({
   id,
@@ -51,7 +49,7 @@ export function RecuperarForm() {
           <AlertCircle className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
           <p>
             Si el email existe, te enviamos un enlace para restablecer tu
-            contrasena. Revisa tu bandeja de entrada.
+            contraseña. Revisa tu bandeja de entrada.
           </p>
         </div>
       )}

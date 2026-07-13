@@ -26,9 +26,17 @@ export const users = sqliteTable(
       .default(false),
     name: text("name").notNull().default(""),
     image: text("image"),
+    firstName: text("first_name").notNull().default(""),
+    lastName: text("last_name").notNull().default(""),
     firstAccess: integer("first_access", { mode: "boolean" })
       .notNull()
       .default(true),
+    preferencesCompletedAt: integer("preferences_completed_at", {
+      mode: "timestamp",
+    }),
+    preferencesSkippedAt: integer("preferences_skipped_at", {
+      mode: "timestamp",
+    }),
     ...timestamps,
   },
   (table) => [uniqueIndex("users_email_unique").on(table.email)],

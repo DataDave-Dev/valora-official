@@ -31,7 +31,7 @@ export function toAuthFailure(error: unknown): AuthFailure {
     const message = body?.message ?? "Error de autenticacion";
 
     if (code === "INVALID_EMAIL_OR_PASSWORD") {
-      return { kind: "invalid_credentials", message: "Email o contrasena incorrectos" };
+      return { kind: "invalid_credentials", message: "Email o contraseña incorrectos" };
     }
     if (code === "EMAIL_NOT_VERIFIED") {
       return { kind: "unverified", message: "Debes verificar tu email" };
@@ -44,7 +44,7 @@ export function toAuthFailure(error: unknown): AuthFailure {
       };
     }
     if (code === "USER_EMAIL_NOT_FOUND") {
-      return { kind: "invalid_credentials", message: "Email o contrasena incorrectos" };
+      return { kind: "invalid_credentials", message: "Email o contraseña incorrectos" };
     }
     if (error.status === 429) {
       return { kind: "rate_limited", message: "Demasiados intentos. Intenta mas tarde." };

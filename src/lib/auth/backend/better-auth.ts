@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { nextCookies } from "better-auth/next-js";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { getDb } from "./db/client";
 import * as schema from "./db/schema";
@@ -24,8 +25,8 @@ const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET ?? "";
 
 const emailAdapter = getEmailAdapter();
 
-const VERIFY_CALLBACK_PATH = "/recuperar-contrasena?paso=verificado";
-const RESET_CALLBACK_PATH = "/recuperar-contrasena?paso=reset";
+const VERIFY_CALLBACK_PATH = "/recuperar-contraseña?paso=verificado";
+const RESET_CALLBACK_PATH = "/recuperar-contraseña?paso=reset";
 
 export const auth = betterAuth({
   baseURL,
@@ -41,15 +42,15 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: false,
     minPasswordLength: 8,
-    autoSignIn: false,
+    autoSignIn: true,
     sendResetPassword: async ({ user, url }) => {
       await emailAdapter.send({
         to: user.email,
-        subject: "Restablece tu contrasena",
-        html: `<p>Hola${user.name ? `, ${user.name}` : ""}.</p><p>Recibimos una solicitud para restablecer tu contrasena. Si no fuiste tu, ignora este mensaje.</p><p><a href="${url}">Restablecer contrasena</a></p>`,
-        text: `Restablece tu contrasena aqui: ${url}`,
+        subject: "Restablece tu contraseña",
+        html: `<p>Hola${user.name ? `, ${user.name}` : ""}.</p><p>Recibimos una solicitud para restablecer tu contraseña. Si no fuiste tu, ignora este mensaje.</p><p><a href="${url}">Restablecer contraseña</a></p>`,
+        text: `Restablece tu contraseña aqui: ${url}`,
       });
     },
     resetPasswordTokenExpiresIn: 60 * 60,
@@ -77,10 +78,32 @@ export const auth = betterAuth({
     : undefined,
   user: {
     additionalFields: {
+      firstName: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: true,
+      },
+      lastName: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: true,
+      },
       firstAccess: {
         type: "boolean",
         required: false,
         defaultValue: true,
+        input: false,
+      },
+      preferencesCompletedAt: {
+        type: "date",
+        required: false,
+        input: false,
+      },
+      preferencesSkippedAt: {
+        type: "date",
+        required: false,
         input: false,
       },
     },
@@ -104,6 +127,7 @@ export const auth = betterAuth({
       },
     },
   },
+  plugins: [nextCookies()],
 });
 
 export const AUTH_VERIFY_CALLBACK_PATH = VERIFY_CALLBACK_PATH;
