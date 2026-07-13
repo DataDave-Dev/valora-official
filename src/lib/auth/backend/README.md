@@ -50,7 +50,7 @@ backend/
 - Fase 5: rate limiting, logging, integracion frontend.
   - Rate limits: `services/rate-limit.ts` sobre `auth_rate_limits`. Login 5/15min, recovery 3/h, verify 3/h. Keys con `email:ip`.
   - Logging estructurado: `lib/log.ts` emite JSON, redacta campos sensibles (`password`, `token`, `session`, etc.).
-  - Frontend integrado: `useActionState` en lugar de setTimeout mocks. Google navega a `/api/auth/sign-in/google?callbackURL=/post-auth`. Unverified resend via `resendVerificationAction`. Recovery con dos modos (email + reset) en `/recuperar-contrasena`.
+  - Frontend integrado: `useActionState` en lugar de setTimeout mocks. Google navega a `/api/auth/sign-in/google?callbackURL=/post-auth`. Unverified resend via `resendVerificationAction`. Recovery con dos modos (email + reset) en `/recuperar-contraseña`.
 
 ## Variables de entorno
 

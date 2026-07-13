@@ -1,6 +1,9 @@
 import { headers } from "next/headers";
 import { APIError } from "better-auth/api";
+import { eq } from "drizzle-orm";
 import { auth } from "../better-auth";
+import { getDb } from "../db/client";
+import { users } from "../db/schema";
 import { getClientIp } from "../lib/ip";
 import { logAuthError, logAuthEvent } from "../lib/log";
 import { toAuthFailure, type AuthFailure } from "../domain/errors";
@@ -63,6 +66,169 @@ export async function loginWithPassword(input: {
       ok: false,
       error: { kind: "internal_error", message: "Error de autenticacion" },
     };
+  }
+}
+
+export type RegisterInput = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+};
+
+export type RegisterOk = {
+  ok: true;
+  userId: string;
+  email: string;
+};
+
+export type RegisterResult =
+  | RegisterOk
+  | { ok: false; error: AuthFailure };
+
+function isNetworkError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const msg = err.message.toLowerCase();
+  return (
+    err.name === "TypeError" ||
+    msg.includes("fetch failed") ||
+    msg.includes("network") ||
+    msg.includes("econnrefused") ||
+    msg.includes("enotfound") ||
+    msg.includes("etimedout") ||
+    msg.includes("failed to fetch")
+  );
+}
+
+export async function registerWithPassword(
+  input: RegisterInput,
+): Promise<RegisterResult> {
+  const email = input.email.trim().toLowerCase();
+  const firstName = input.firstName.trim();
+  const lastName = input.lastName.trim();
+  const fullName = `${firstName} ${lastName}`.trim();
+
+  const ip = await getClientIp();
+  const rate = await checkAndRecord("login", `register:${email}:${ip}`);
+  if (!rate.allowed) {
+    logAuthEvent("auth.register.rate_limited", { email, ip, retryAfter: rate.retryAfter });
+    return {
+      ok: false,
+      error: {
+        kind: "rate_limited",
+        message: "Demasiados intentos. Intenta mas tarde.",
+      },
+    };
+  }
+
+  try {
+    const hdrs = await headers();
+    const result = await auth.api.signUpEmail({
+      body: {
+        email,
+        password: input.password,
+        name: fullName,
+        firstName,
+        lastName,
+      },
+      headers: hdrs,
+    });
+
+    const user = result.user;
+    logAuthEvent("auth.register.success", { userId: user.id });
+    return { ok: true, userId: user.id, email };
+  } catch (err) {
+    if (err instanceof APIError) {
+      const code = (err.body as { code?: string } | undefined)?.code ?? "";
+      if (code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
+        const existing = await findUserByEmail(email);
+        if (existing && !existing.emailVerified) {
+          logAuthEvent("auth.register.unverified_existing", { email });
+          return {
+            ok: false,
+            error: {
+              kind: "unverified",
+              message: "Esta cuenta ya existe pero su email aun no esta verificado",
+              email,
+            },
+          };
+        }
+        logAuthEvent("auth.register.email_taken", { email });
+        return {
+          ok: false,
+          error: {
+            kind: "validation_error",
+            message: "Este email ya esta registrado",
+            fields: [{ field: "email", message: "Este email ya esta registrado" }],
+          },
+        };
+      }
+      if (code === "INVALID_EMAIL") {
+        return {
+          ok: false,
+          error: {
+            kind: "validation_error",
+            message: "Email no valido",
+            fields: [{ field: "email", message: "Email no valido" }],
+          },
+        };
+      }
+      if (code === "PASSWORD_TOO_SHORT" || code === "PASSWORD_TOO_LONG") {
+        return {
+          ok: false,
+          error: {
+            kind: "validation_error",
+            message:
+              code === "PASSWORD_TOO_SHORT"
+                ? "La contraseña es muy corta"
+                : "La contraseña es muy larga",
+            fields: [{ field: "password", message: "La contraseña no cumple los requisitos" }],
+          },
+        };
+      }
+      if (err.status === 429) {
+        return {
+          ok: false,
+          error: { kind: "rate_limited", message: "Demasiados intentos. Intenta mas tarde." },
+        };
+      }
+      logAuthError("auth.register.error", err, { email, code });
+      return {
+        ok: false,
+        error: { kind: "internal_error", message: "No pudimos crear tu cuenta. Intenta de nuevo." },
+      };
+    }
+    if (isNetworkError(err)) {
+      logAuthError("auth.register.network_error", err, { email });
+      return {
+        ok: false,
+        error: {
+          kind: "internal_error",
+          message: "No pudimos conectar. Revisa tu conexion e intenta de nuevo.",
+        },
+      };
+    }
+    logAuthError("auth.register.error", err, { email });
+    return {
+      ok: false,
+      error: { kind: "internal_error", message: "No pudimos crear tu cuenta. Intenta de nuevo." },
+    };
+  }
+}
+
+async function findUserByEmail(
+  email: string,
+): Promise<{ emailVerified: boolean } | null> {
+  try {
+    const db = getDb();
+    const rows = await db
+      .select({ emailVerified: users.emailVerified })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    return rows[0] ?? null;
+  } catch {
+    return null;
   }
 }
 

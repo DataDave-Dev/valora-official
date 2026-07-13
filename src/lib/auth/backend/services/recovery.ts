@@ -31,8 +31,8 @@ function mapApiError(err: unknown): RecoveryFailure {
     if (code === "PASSWORD_TOO_SHORT" || code === "PASSWORD_TOO_LONG") {
       const message =
         code === "PASSWORD_TOO_SHORT"
-          ? "La contrasena es muy corta"
-          : "La contrasena es muy larga";
+          ? "La contraseña es muy corta"
+          : "La contraseña es muy larga";
       return {
         kind: "validation_error",
         message,
@@ -96,7 +96,7 @@ export async function resetPasswordWithToken(
       ok: false,
       error: {
         kind: "validation_error",
-        message: "Contrasena no cumple los requisitos",
+        message: "Contraseña no cumple los requisitos",
         fields: passwordErrors,
       },
     };

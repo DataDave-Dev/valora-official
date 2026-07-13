@@ -21,9 +21,9 @@ export default async function RecuperarContrasenaPage({
     return (
       <>
         <header className="space-y-1.5 text-center">
-          <h1 className="text-2xl font-semibold">Restablecer contrasena</h1>
+          <h1 className="text-2xl font-semibold">Restablecer contraseña</h1>
           <p className="text-sm text-muted-foreground">
-            Ingresa tu nueva contrasena para acceder de nuevo
+            Ingresa tu nueva contraseña para acceder de nuevo
           </p>
         </header>
         <ResetPasswordForm
@@ -37,10 +37,10 @@ export default async function RecuperarContrasenaPage({
   return (
     <>
       <header className="space-y-1.5 text-center">
-        <h1 className="text-2xl font-semibold">Recuperar contrasena</h1>
+        <h1 className="text-2xl font-semibold">Recuperar contraseña</h1>
         <p className="text-sm text-muted-foreground">
           Ingresa tu email y te enviaremos un enlace para restablecer tu
-          contrasena
+          contraseña
         </p>
       </header>
       <RecuperarForm />

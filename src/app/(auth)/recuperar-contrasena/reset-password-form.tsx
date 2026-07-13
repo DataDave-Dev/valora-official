@@ -6,10 +6,8 @@ import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  initialResetPasswordState,
-  resetPasswordAction,
-} from "@/lib/auth/backend/handlers/actions";
+import { initialResetPasswordState } from "@/lib/auth/backend/handlers/form-states";
+import { resetPasswordAction } from "@/lib/auth/backend/handlers/actions";
 import {
   validatePasswordStrength,
   type AuthFieldError,
@@ -77,7 +75,7 @@ export function ResetPasswordForm({
           <p>El enlace de recuperacion es invalido o ha expirado.</p>
         </div>
         <Button asChild variant="outline" className="w-full">
-          <Link href="/recuperar-contrasena">Solicitar uno nuevo</Link>
+          <Link href="/recuperar-contraseña">Solicitar uno nuevo</Link>
         </Button>
         <Link
           href="/login"
@@ -94,7 +92,7 @@ export function ResetPasswordForm({
       <input type="hidden" name="token" value={token} />
       <fieldset disabled={isPending} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="newPassword">Nueva contrasena</Label>
+          <Label htmlFor="newPassword">Nueva contraseña</Label>
           <div className="relative">
             <Input
               id="newPassword"
@@ -115,7 +113,7 @@ export function ResetPasswordForm({
               type="button"
               onClick={() => setShowPassword((value) => !value)}
               aria-label={
-                showPassword ? "Ocultar contrasena" : "Mostrar contrasena"
+                showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
               }
               aria-pressed={showPassword}
               className="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-r-lg"
@@ -130,14 +128,14 @@ export function ResetPasswordForm({
           <FieldError id="newPassword-error" message={displayPasswordError} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Confirma la contrasena</Label>
+          <Label htmlFor="confirmPassword">Confirma la contraseña</Label>
           <div className="relative">
             <Input
               id="confirmPassword"
               name="confirmPassword"
               type={showConfirm ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Repite la contrasena"
+              placeholder="Repite la contraseña"
               required
               aria-invalid={confirmError ? true : undefined}
               aria-describedby={confirmError ? "confirm-error" : undefined}
@@ -149,7 +147,7 @@ export function ResetPasswordForm({
               type="button"
               onClick={() => setShowConfirm((value) => !value)}
               aria-label={
-                showConfirm ? "Ocultar contrasena" : "Mostrar contrasena"
+                showConfirm ? "Ocultar contraseña" : "Mostrar contraseña"
               }
               aria-pressed={showConfirm}
               className="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-r-lg"
@@ -179,7 +177,7 @@ export function ResetPasswordForm({
               Restableciendo...
             </>
           ) : (
-            "Restablecer contrasena"
+            "Restablecer contraseña"
           )}
         </Button>
       </fieldset>

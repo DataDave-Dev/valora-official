@@ -31,7 +31,57 @@ export function validateLoginInput(input: {
   ];
 
   if (input.password === "") {
-    errors.push({ field: "password", message: "Ingresa tu contrasena" });
+    errors.push({ field: "password", message: "Ingresa tu contraseña" });
+  }
+
+  return errors;
+}
+
+export function validateRegistrationInput(input: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  termsAccepted: boolean;
+}): AuthFieldError[] {
+  const errors: AuthFieldError[] = [];
+
+  if (input.firstName.trim() === "") {
+    errors.push({ field: "firstName", message: "Ingresa tu nombre" });
+  }
+  if (input.lastName.trim() === "") {
+    errors.push({ field: "lastName", message: "Ingresa tus apellidos" });
+  }
+
+  errors.push(...validateEmail(input.email));
+
+  if (input.password === "") {
+    errors.push({ field: "password", message: "Ingresa una contraseña" });
+  } else {
+    errors.push(...validatePasswordStrength(input.password).map((e) => ({
+      field: "password",
+      message: e.message,
+    })));
+  }
+
+  if (input.confirmPassword === "") {
+    errors.push({
+      field: "confirmPassword",
+      message: "Confirma tu contraseña",
+    });
+  } else if (input.password !== input.confirmPassword) {
+    errors.push({
+      field: "confirmPassword",
+      message: "Las contrasenas no coinciden",
+    });
+  }
+
+  if (!input.termsAccepted) {
+    errors.push({
+      field: "terms",
+      message: "Debes aceptar los terminos y la politica de privacidad",
+    });
   }
 
   return errors;
@@ -74,4 +124,22 @@ export function validatePasswordStrength(
   }
 
   return errors;
+}
+
+export type PasswordRuleCheck = {
+  label: string;
+  met: boolean;
+};
+
+export function checkPasswordRules(password: string): PasswordRuleCheck[] {
+  return [
+    {
+      label: `Minimo ${MIN_PASSWORD_LENGTH} caracteres`,
+      met: password.length >= MIN_PASSWORD_LENGTH,
+    },
+    { label: "Una mayuscula", met: UPPERCASE_REGEX.test(password) },
+    { label: "Una minuscula", met: LOWERCASE_REGEX.test(password) },
+    { label: "Un numero", met: DIGIT_REGEX.test(password) },
+    { label: "Un simbolo", met: SPECIAL_REGEX.test(password) },
+  ];
 }

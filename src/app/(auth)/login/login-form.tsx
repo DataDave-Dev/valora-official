@@ -2,14 +2,17 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, Check, CheckCircle2, Eye, EyeOff, Loader2, X } from "lucide-react";
+import { Check, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Popup } from "@/components/ui/popup";
 import type { AuthFieldError } from "@/lib/auth/states";
 import {
   initialLoginFormState,
   initialResendState,
+} from "@/lib/auth/backend/handlers/form-states";
+import {
   loginAction,
   resendVerificationAction,
 } from "@/lib/auth/backend/handlers/actions";
@@ -39,33 +42,11 @@ function GoogleIcon({ className }: { className?: string }) {
 
 function ErrorPopup({ message }: { message: string }) {
   const [dismissed, setDismissed] = useState(false);
-  useEffect(() => {
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setDismissed(true);
-    }
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, []);
   if (dismissed) return null;
   return (
-    <div
-      role="alert"
-      aria-live="assertive"
-      className="fixed top-4 right-4 left-4 z-50 rounded-lg border border-destructive bg-destructive/10 p-4 text-destructive shadow-lg backdrop-blur-sm animate-in fade-in slide-in-from-top-5 sm:left-auto sm:w-full sm:max-w-sm"
-    >
-      <div className="flex items-start gap-3">
-        <AlertCircle className="size-5 shrink-0" aria-hidden="true" />
-        <p className="flex-1 text-sm font-medium">{message}</p>
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          aria-label="Cerrar"
-          className="-mr-1 -mt-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded p-2 text-destructive/80 transition-colors hover:bg-destructive/20 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/50"
-        >
-          <X className="size-4" aria-hidden="true" />
-        </button>
-      </div>
-    </div>
+    <Popup variant="error" onClose={() => setDismissed(true)}>
+      {message}
+    </Popup>
   );
 }
 
@@ -146,50 +127,27 @@ function ResendForm({ email, onSent }: { email: string; onSent: () => void }) {
 
 function UnverifiedPopup({ email, keySeed }: { email: string; keySeed: string }) {
   const [dismissed, setDismissed] = useState(false);
-  useEffect(() => {
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setDismissed(true);
-    }
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, []);
   if (dismissed) return null;
   return (
-    <div
-      role="alert"
-      aria-labelledby="unverified-title"
-      aria-describedby="unverified-desc"
-      className="fixed top-4 right-4 left-4 z-50 rounded-lg border border-destructive bg-destructive/10 p-4 text-destructive shadow-lg backdrop-blur-sm animate-in fade-in slide-in-from-top-5 sm:left-auto sm:w-full sm:max-w-md"
+    <Popup
+      variant="error"
+      title="Verifica tu email"
+      onClose={() => setDismissed(true)}
+      className="sm:max-w-md"
     >
-      <div className="flex items-start gap-3">
-        <AlertCircle className="size-5 shrink-0" aria-hidden="true" />
-        <div className="flex-1 space-y-3">
-          <div className="space-y-1">
-            <p id="unverified-title" className="text-sm font-semibold">
-              Verifica tu email
-            </p>
-            <p id="unverified-desc" className="text-sm">
-              Tu cuenta <span className="font-medium">{email}</span> aun no
-              esta verificada. Revisa tu bandeja y confirma el email para
-              poder iniciar sesion.
-            </p>
-          </div>
-          <ResendForm
-            key={keySeed}
-            email={email}
-            onSent={() => setDismissed(true)}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          aria-label="Cerrar"
-          className="-mr-1 -mt-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded p-2 text-destructive/80 transition-colors hover:bg-destructive/20 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/50"
-        >
-          <X className="size-4" aria-hidden="true" />
-        </button>
+      <div className="space-y-3">
+        <p>
+          Tu cuenta <span className="font-medium">{email}</span> aun no
+          esta verificada. Revisa tu bandeja y confirma el email para
+          poder iniciar sesion.
+        </p>
+        <ResendForm
+          key={keySeed}
+          email={email}
+          onSent={() => setDismissed(true)}
+        />
       </div>
-    </div>
+    </Popup>
   );
 }
 
@@ -231,7 +189,7 @@ export function LoginForm({ confirmation }: { confirmation: boolean }) {
           />
           <p>
             Si el email existe, te enviamos un enlace para restablecer tu
-            contrasena.
+            contraseña.
           </p>
         </div>
       )}
@@ -268,12 +226,12 @@ export function LoginForm({ confirmation }: { confirmation: boolean }) {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password">Contrasena</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <Link
-                href="/recuperar-contrasena"
+                href="/recuperar-contraseña"
                 className="text-xs text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:rounded-sm"
               >
-                Olvide mi contrasena
+                Olvide mi contraseña
               </Link>
             </div>
             <div className="relative">
@@ -282,7 +240,7 @@ export function LoginForm({ confirmation }: { confirmation: boolean }) {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
-                placeholder="Tu contrasena"
+                placeholder="Tu contraseña"
                 required
                 aria-invalid={passwordError ? true : undefined}
                 aria-describedby={passwordError ? "password-error" : undefined}
@@ -292,10 +250,10 @@ export function LoginForm({ confirmation }: { confirmation: boolean }) {
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={
-                  showPassword ? "Ocultar contrasena" : "Mostrar contrasena"
+                  showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
                 }
                 aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-r-lg"
+                className="absolute inset-y-0 right-0 inline-flex min-w-11 items-center justify-center px-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-r-lg"
               >
                 {showPassword ? (
                   <EyeOff className="size-4" aria-hidden="true" />

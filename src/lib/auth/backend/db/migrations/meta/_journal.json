@@ -8,6 +8,20 @@
       "when": 1783956803148,
       "tag": "0000_workable_justice",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1783972996898,
+      "tag": "0001_foamy_inhumans",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1783975027893,
+      "tag": "0002_milky_mongoose",
+      "breakpoints": true
     }
   ]
 }
