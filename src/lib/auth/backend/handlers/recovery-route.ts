@@ -8,7 +8,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     email = typeof body.email === "string" ? body.email.trim() : "";
   } catch {
     return NextResponse.json(
-      { ok: false, error: { kind: "validation_error", message: "Cuerpo invalido" } },
+      { ok: false, error: { kind: "validation_error", message: "Cuerpo inválido" } },
       { status: 400 },
     );
   }

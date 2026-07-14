@@ -31,7 +31,7 @@ export async function resendVerificationEmail(
       ok: false,
       error: {
         kind: "validation_error",
-        message: "Email invalido",
+        message: "Email inválido",
         fields: validation,
       },
     };
@@ -45,7 +45,7 @@ export async function resendVerificationEmail(
       ok: false,
       error: {
         kind: "rate_limited",
-        message: "Demasiadas solicitudes. Intenta mas tarde.",
+        message: "Demasiadas solicitudes. Intenta más tarde.",
       },
     };
   }
@@ -65,7 +65,7 @@ export async function resendVerificationEmail(
           ok: false,
           error: {
             kind: "rate_limited",
-            message: "Demasiadas solicitudes. Intenta mas tarde.",
+            message: "Demasiadas solicitudes. Intenta más tarde.",
           },
         };
       }
@@ -74,7 +74,7 @@ export async function resendVerificationEmail(
           ok: false,
           error: {
             kind: "internal_error",
-            message: "Verificacion no habilitada",
+            message: "Verificación no habilitada",
           },
         };
       }

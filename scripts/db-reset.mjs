@@ -29,5 +29,14 @@ for (const suffix of ["", "-journal", "-wal", "-shm"]) {
 }
 
 console.log("[db:reset] Reaplicando migraciones...");
-const result = spawnSync("pnpm", ["db:migrate"], { stdio: "inherit" });
-process.exit(result.status ?? 0);
+const migrate = spawnSync("pnpm", ["db:migrate"], { stdio: "inherit" });
+if (migrate.status !== 0) {
+  process.exit(migrate.status ?? 1);
+}
+
+console.log("[db:reset] Sembrando catalogo maestro...");
+const seed = spawnSync("node", ["scripts/seed-master-catalog.mjs"], {
+  stdio: "inherit",
+  env: { ...process.env, SKIP_MIGRATE: "1" },
+});
+process.exit(seed.status ?? 0);

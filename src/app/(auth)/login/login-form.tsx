@@ -104,13 +104,13 @@ function ResendForm({ email, onSent }: { email: string; onSent: () => void }) {
         {resendState.status !== "sent" && (isPending || resendState.status === "validation_error") && (
           <>
             <Loader2 className="animate-spin" aria-hidden="true" />
-            {resendState.status === "validation_error" ? "Email invalido" : "Enviando..."}
+            {resendState.status === "validation_error" ? "Email inválido" : "Enviando..."}
           </>
         )}
         {resendState.status !== "sent" &&
           !isPending &&
           resendState.status !== "validation_error" && (
-            "Reenviar email de verificacion"
+            "Reenviar email de verificación"
           )}
         {resendState.status === "error" || resendState.status === "rate_limited"
           ? "Reintentar"
@@ -139,7 +139,7 @@ function UnverifiedPopup({ email, keySeed }: { email: string; keySeed: string })
         <p>
           Tu cuenta <span className="font-medium">{email}</span> aun no
           esta verificada. Revisa tu bandeja y confirma el email para
-          poder iniciar sesion.
+          poder iniciar sesión.
         </p>
         <ResendForm
           key={keySeed}
@@ -207,10 +207,10 @@ export function LoginForm({ confirmation }: { confirmation: boolean }) {
         action={formAction}
         aria-busy={isPending}
         noValidate
-        className="space-y-4"
+        className="space-y-5"
       >
-        <fieldset disabled={isPending} className="space-y-4">
-          <div className="space-y-2">
+        <fieldset disabled={isPending} className="space-y-5">
+          <div className="space-y-2.5">
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
@@ -221,17 +221,18 @@ export function LoginForm({ confirmation }: { confirmation: boolean }) {
               required
               aria-invalid={emailError ? true : undefined}
               aria-describedby={emailError ? "email-error" : undefined}
+              className="h-11"
             />
             <FieldError id="email-error" message={emailError} />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <Label htmlFor="password">Contraseña</Label>
               <Link
                 href="/recuperar-contraseña"
                 className="text-xs text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:rounded-sm"
               >
-                Olvide mi contraseña
+                Olvidé mi contraseña
               </Link>
             </div>
             <div className="relative">
@@ -244,7 +245,7 @@ export function LoginForm({ confirmation }: { confirmation: boolean }) {
                 required
                 aria-invalid={passwordError ? true : undefined}
                 aria-describedby={passwordError ? "password-error" : undefined}
-                className="pr-10"
+                className="h-11 pr-11"
               />
               <button
                 type="button"
@@ -264,17 +265,17 @@ export function LoginForm({ confirmation }: { confirmation: boolean }) {
             </div>
             <FieldError id="password-error" message={passwordError} />
           </div>
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="h-11 w-full text-[0.9375rem]">
             {isPending ? (
               <>
                 <Loader2 className="animate-spin" aria-hidden="true" />
                 Procesando...
               </>
             ) : (
-              "Iniciar sesion"
+              "Iniciar sesión"
             )}
           </Button>
-          <div className="relative my-2">
+          <div className="relative my-1">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-border" />
             </div>
@@ -285,16 +286,16 @@ export function LoginForm({ confirmation }: { confirmation: boolean }) {
           <Button
             type="button"
             variant="outline"
-            className="w-full bg-card"
+            className="h-11 w-full bg-card text-[0.9375rem]"
             onClick={startGoogleOAuth}
           >
             <GoogleIcon className="size-4" />
-            Iniciar sesion con Google
+            Iniciar sesión con Google
           </Button>
         </fieldset>
       </form>
       <p className="text-center text-sm text-muted-foreground">
-        No tienes cuenta?{" "}
+        ¿No tienes cuenta?{" "}
         <Link
           href="/registro"
           className="font-medium text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:rounded-sm"

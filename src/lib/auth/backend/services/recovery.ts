@@ -19,13 +19,13 @@ function mapApiError(err: unknown): RecoveryFailure {
     if (code === "INVALID_TOKEN") {
       return {
         kind: "invalid_token",
-        message: "El enlace de recuperacion es invalido o ha expirado",
+        message: "El enlace de recuperación es inválido o ha expirado",
       };
     }
     if (err.status === 429) {
       return {
         kind: "rate_limited",
-        message: "Demasiados intentos. Intenta mas tarde.",
+        message: "Demasiados intentos. Intenta más tarde.",
       };
     }
     if (code === "PASSWORD_TOO_SHORT" || code === "PASSWORD_TOO_LONG") {
@@ -53,7 +53,7 @@ export async function requestPasswordReset(
       ok: false,
       error: {
         kind: "validation_error",
-        message: "Email invalido",
+        message: "Email inválido",
         fields: validation,
       },
     };
@@ -67,7 +67,7 @@ export async function requestPasswordReset(
       ok: false,
       error: {
         kind: "rate_limited",
-        message: "Demasiadas solicitudes. Intenta mas tarde.",
+        message: "Demasiadas solicitudes. Intenta más tarde.",
       },
     };
   }

@@ -21,14 +21,13 @@ export type AuthFailure = {
 
 export const AUTH_VALIDATION_ERROR: AuthFailure = {
   kind: "validation_error",
-  message: "Datos invalidos",
+  message: "Datos inválidos",
 };
 
 export function toAuthFailure(error: unknown): AuthFailure {
   if (error instanceof APIError) {
-    const body = error.body as { code?: string; message?: string } | undefined;
+    const body = error.body as { code?: string } | undefined;
     const code = body?.code ?? "";
-    const message = body?.message ?? "Error de autenticacion";
 
     if (code === "INVALID_EMAIL_OR_PASSWORD") {
       return { kind: "invalid_credentials", message: "Email o contraseña incorrectos" };
@@ -37,6 +36,7 @@ export function toAuthFailure(error: unknown): AuthFailure {
       return { kind: "unverified", message: "Debes verificar tu email" };
     }
     if (code === "INVALID_EMAIL") {
+      const message = "Email no válido";
       return {
         kind: "validation_error",
         message,
@@ -47,9 +47,9 @@ export function toAuthFailure(error: unknown): AuthFailure {
       return { kind: "invalid_credentials", message: "Email o contraseña incorrectos" };
     }
     if (error.status === 429) {
-      return { kind: "rate_limited", message: "Demasiados intentos. Intenta mas tarde." };
+      return { kind: "rate_limited", message: "Demasiados intentos. Intenta más tarde." };
     }
-    return { kind: "internal_error", message: "Error de autenticacion" };
+    return { kind: "internal_error", message: "Error de autenticación" };
   }
-  return { kind: "internal_error", message: "Error de autenticacion" };
+  return { kind: "internal_error", message: "Error de autenticación" };
 }
