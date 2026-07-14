@@ -29,7 +29,7 @@ export async function savePreferences(
   if (!session) {
     return {
       ok: false,
-      error: { kind: "invalid_credentials", message: "No hay sesion activa" },
+      error: { kind: "invalid_credentials", message: "No hay sesión activa" },
     };
   }
 

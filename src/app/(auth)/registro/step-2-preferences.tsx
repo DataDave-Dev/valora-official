@@ -42,7 +42,7 @@ const PRIMARY_GOAL_OPTIONS: {
   },
   {
     value: "mejorar_credito",
-    label: "Mejorar credito",
+    label: "Mejorar crédito",
     description: "Quiero construir o reparar mi historial crediticio",
     icon: TrendingUp,
   },
@@ -134,7 +134,7 @@ export function Step2Preferences({ state, locked, onBack }: Step2PreferencesProp
 
   const topError =
     formState.status === "error" || formState.status === "validation_error"
-      ? (formState.message ?? "Ocurrio un error. Intenta de nuevo.")
+      ? (formState.message ?? "Ocurrió un error. Intenta de nuevo.")
       : null;
   const isLoading = isPending || state.kind === "loading";
   const loading = isLoading;
@@ -174,7 +174,7 @@ export function Step2Preferences({ state, locked, onBack }: Step2PreferencesProp
           >
             <div className="space-y-1">
               <h2 className="text-base font-semibold text-foreground">
-                Cual es tu objetivo principal?
+                ¿Cuál es tu objetivo principal?
               </h2>
               <p className="text-sm text-muted-foreground">
                 Elige uno. Lo usaremos para adaptar tu experiencia.

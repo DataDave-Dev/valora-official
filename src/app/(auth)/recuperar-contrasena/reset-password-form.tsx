@@ -53,16 +53,23 @@ export function ResetPasswordForm({
     newPassword === ""
       ? []
       : newPassword !== confirmPassword
-        ? [{ field: "password", message: "Las contrasenas no coinciden" }]
+        ? [{ field: "password", message: "Las contraseñas no coinciden" }]
         : validatePasswordStrength(newPassword);
   const confirmError =
     newPassword !== "" && newPassword !== confirmPassword
-      ? "Las contrasenas no coinciden"
+      ? "Las contraseñas no coinciden"
       : undefined;
   const showClientError =
     newPassword !== "" && clientValidationErrors.length > 0 && state.status !== "error";
   const displayPasswordError =
     passwordError ?? (showClientError ? clientValidationErrors[0]?.message : undefined);
+
+  const topError =
+    state.status === "error" ||
+    state.status === "rate_limited" ||
+    state.status === "invalid_token"
+      ? (state.message ?? "Ocurrió un error. Intenta de nuevo.")
+      : null;
 
   if (invalidToken) {
     return (
@@ -72,7 +79,7 @@ export function ResetPasswordForm({
           className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
         >
           <AlertCircle className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <p>El enlace de recuperacion es invalido o ha expirado.</p>
+          <p>El enlace de recuperación es inválido o ha expirado.</p>
         </div>
         <Button asChild variant="outline" className="w-full">
           <Link href="/recuperar-contraseña">Solicitar uno nuevo</Link>
@@ -90,6 +97,15 @@ export function ResetPasswordForm({
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="token" value={token} />
+      {topError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          <AlertCircle className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <p>{topError}</p>
+        </div>
+      )}
       <fieldset disabled={isPending} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="newPassword">Nueva contraseña</Label>
@@ -99,7 +115,7 @@ export function ResetPasswordForm({
               name="newPassword"
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Minimo 8 caracteres"
+              placeholder="Mínimo 8 caracteres"
               required
               aria-invalid={displayPasswordError ? true : undefined}
               aria-describedby={

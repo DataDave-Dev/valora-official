@@ -9,6 +9,7 @@ import { logAuthError, logAuthEvent } from "../lib/log";
 import { toAuthFailure, type AuthFailure } from "../domain/errors";
 import { toSessionInfo, type SessionInfo } from "../domain/session";
 import { checkAndRecord, type RateLimitResult } from "./rate-limit";
+import { loadWizardState } from "./session";
 
 export type LoginOk = {
   ok: true;
@@ -32,7 +33,7 @@ export async function loginWithPassword(input: {
       ok: false,
       error: {
         kind: "rate_limited",
-        message: "Demasiados intentos. Intenta mas tarde.",
+        message: "Demasiados intentos. Intenta más tarde.",
       },
     };
   }
@@ -47,7 +48,21 @@ export async function loginWithPassword(input: {
 
     const user = result.response.user;
     logAuthEvent("auth.login.success", { userId: user.id });
-    return { ok: true, session: toSessionInfo(user) };
+    const wizard = await loadWizardState(user.id);
+    return {
+      ok: true,
+      session: toSessionInfo({
+        id: user.id,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        firstAccess: user.firstAccess,
+        preferencesCompletedAt: user.preferencesCompletedAt,
+        preferencesSkippedAt: user.preferencesSkippedAt,
+        baseCountry: user.baseCountry ?? null,
+        baseCurrency: user.baseCurrency ?? null,
+        wizard,
+      }),
+    };
   } catch (err) {
     if (err instanceof APIError) {
       const failure = toAuthFailure(err);
@@ -64,7 +79,7 @@ export async function loginWithPassword(input: {
     logAuthError("auth.login.error", err, { email });
     return {
       ok: false,
-      error: { kind: "internal_error", message: "Error de autenticacion" },
+      error: { kind: "internal_error", message: "Error de autenticación" },
     };
   }
 }
@@ -116,7 +131,7 @@ export async function registerWithPassword(
       ok: false,
       error: {
         kind: "rate_limited",
-        message: "Demasiados intentos. Intenta mas tarde.",
+        message: "Demasiados intentos. Intenta más tarde.",
       },
     };
   }
@@ -148,7 +163,7 @@ export async function registerWithPassword(
             ok: false,
             error: {
               kind: "unverified",
-              message: "Esta cuenta ya existe pero su email aun no esta verificado",
+              message: "Esta cuenta ya existe pero su email aún no está verificado",
               email,
             },
           };
@@ -158,8 +173,8 @@ export async function registerWithPassword(
           ok: false,
           error: {
             kind: "validation_error",
-            message: "Este email ya esta registrado",
-            fields: [{ field: "email", message: "Este email ya esta registrado" }],
+            message: "Este email ya está registrado",
+            fields: [{ field: "email", message: "Este email ya está registrado" }],
           },
         };
       }
@@ -168,8 +183,8 @@ export async function registerWithPassword(
           ok: false,
           error: {
             kind: "validation_error",
-            message: "Email no valido",
-            fields: [{ field: "email", message: "Email no valido" }],
+            message: "Email no válido",
+            fields: [{ field: "email", message: "Email no válido" }],
           },
         };
       }
@@ -189,7 +204,7 @@ export async function registerWithPassword(
       if (err.status === 429) {
         return {
           ok: false,
-          error: { kind: "rate_limited", message: "Demasiados intentos. Intenta mas tarde." },
+          error: { kind: "rate_limited", message: "Demasiados intentos. Intenta más tarde." },
         };
       }
       logAuthError("auth.register.error", err, { email, code });
@@ -204,7 +219,7 @@ export async function registerWithPassword(
         ok: false,
         error: {
           kind: "internal_error",
-          message: "No pudimos conectar. Revisa tu conexion e intenta de nuevo.",
+          message: "No pudimos conectar. Revisa tu conexión e intenta de nuevo.",
         },
       };
     }

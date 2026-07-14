@@ -102,9 +102,9 @@ export function RecuperarForm() {
         Volver a login
       </Link>
       <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm space-y-1">
-        <p className="font-medium text-foreground">Necesitas ayuda?</p>
+        <p className="font-medium text-foreground">¿Necesitas ayuda?</p>
         <p className="text-muted-foreground">
-          Escribenos a{" "}
+          Escríbenos a{" "}
           <a
             href="mailto:soporte@valora.app"
             className="font-medium text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:rounded-sm"

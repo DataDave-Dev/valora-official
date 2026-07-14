@@ -106,6 +106,16 @@ export const auth = betterAuth({
         required: false,
         input: false,
       },
+      baseCountry: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      baseCurrency: {
+        type: "string",
+        required: false,
+        input: true,
+      },
     },
   },
   session: {

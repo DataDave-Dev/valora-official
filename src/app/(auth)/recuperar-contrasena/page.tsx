@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { RecuperarForm } from "./recuperar-form";
 import { ResetPasswordForm } from "./reset-password-form";
+
+export const metadata: Metadata = {
+  title: "Recuperar contraseña",
+};
 
 type SearchParams = Promise<{
   paso?: string;

@@ -37,7 +37,7 @@ export async function loginAction(
   if (validationErrors.length > 0) {
     return {
       status: "validation_error",
-      message: "Datos invalidos",
+      message: "Datos inválidos",
       errors: validationErrors,
     };
   }
@@ -100,7 +100,7 @@ export async function resetPasswordAction(
   if (!token) {
     return {
       status: "invalid_token",
-      message: "Falta el token de recuperacion",
+      message: "Falta el token de recuperación",
     };
   }
 
@@ -176,7 +176,7 @@ export async function registerAction(
   if (validationErrors.length > 0) {
     return {
       status: "validation_error",
-      message: "Datos invalidos",
+      message: "Datos inválidos",
       errors: validationErrors,
     };
   }

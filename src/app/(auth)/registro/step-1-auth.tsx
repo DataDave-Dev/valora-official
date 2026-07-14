@@ -39,7 +39,7 @@ function PasswordStrengthChecklist({ password }: { password: string }) {
   const rules = checkPasswordRules(password);
   return (
     <ul
-      aria-label="Requisitos de contrasena"
+      aria-label="Requisitos de contraseña"
       className="space-y-1 text-xs"
     >
       {rules.map((rule) => (
@@ -98,8 +98,8 @@ function ResendVerificationInline({ email }: { email: string }) {
           {resendState.status !== "sent" &&
             !isPending &&
             resendState.status !== "validation_error" &&
-            "Reenviar email de verificacion"}
-          {resendState.status === "validation_error" && "Email invalido"}
+            "Reenviar email de verificación"}
+          {resendState.status === "validation_error" && "Email inválido"}
           {resendState.status === "error" || resendState.status === "rate_limited"
             ? "Reintentar"
             : null}
@@ -194,7 +194,7 @@ export function Step1Auth({
   const termsError = errorByField("terms");
   const generalError =
     formState.status === "error" || formState.status === "rate_limited"
-      ? (formState.message ?? "Ocurrio un error. Intenta de nuevo.")
+      ? (formState.message ?? "Ocurrió un error. Intenta de nuevo.")
       : null;
   const unverifiedEmail =
     formState.status === "unverified" && formState.email
@@ -221,8 +221,8 @@ export function Step1Auth({
               </p>
               <p id="unverified-existing-desc">
                 El email <span className="font-medium">{unverifiedEmail}</span>{" "}
-                ya esta registrado pero aun no fue verificado. Te reenviamos el
-                enlace o puedes iniciar sesion si ya lo verificaste.
+                ya está registrado pero aún no fue verificado. Te reenviamos el
+                enlace o puedes iniciar sesión si ya lo verificaste.
               </p>
             </div>
           </div>
@@ -355,7 +355,7 @@ export function Step1Auth({
               </button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Tu contrasena debe cumplir:
+              Tu contraseña debe cumplir:
             </p>
             <PasswordStrengthChecklist password={values.password} />
             <FieldError
@@ -448,12 +448,12 @@ export function Step1Auth({
       </form>
 
       <p className="text-center text-sm text-muted-foreground">
-        Ya tienes cuenta?{" "}
+        ¿Ya tienes cuenta?{" "}
         <Link
           href="/login"
           className="font-medium text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:rounded-sm"
         >
-          Iniciar sesion
+          Iniciar sesión
         </Link>
       </p>
     </div>

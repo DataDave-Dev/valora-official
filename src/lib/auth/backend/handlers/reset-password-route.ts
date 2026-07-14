@@ -10,7 +10,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     password = typeof body.newPassword === "string" ? body.newPassword : "";
   } catch {
     return NextResponse.json(
-      { ok: false, error: { kind: "validation_error", message: "Cuerpo invalido" } },
+      { ok: false, error: { kind: "validation_error", message: "Cuerpo inválido" } },
       { status: 400 },
     );
   }

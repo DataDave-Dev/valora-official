@@ -16,7 +16,7 @@ export function validateEmail(email: string): AuthFieldError[] {
   if (trimmed === "") {
     errors.push({ field: "email", message: "Ingresa tu email" });
   } else if (!EMAIL_REGEX.test(trimmed)) {
-    errors.push({ field: "email", message: "Email no valido" });
+    errors.push({ field: "email", message: "Email no válido" });
   }
 
   return errors;
@@ -73,14 +73,14 @@ export function validateRegistrationInput(input: {
   } else if (input.password !== input.confirmPassword) {
     errors.push({
       field: "confirmPassword",
-      message: "Las contrasenas no coinciden",
+      message: "Las contraseñas no coinciden",
     });
   }
 
   if (!input.termsAccepted) {
     errors.push({
       field: "terms",
-      message: "Debes aceptar los terminos y la politica de privacidad",
+      message: "Debes aceptar los términos y la política de privacidad",
     });
   }
 
@@ -101,25 +101,25 @@ export function validatePasswordStrength(
   if (!UPPERCASE_REGEX.test(password)) {
     errors.push({
       field: "password",
-      message: "Debe incluir al menos una mayuscula",
+      message: "Debe incluir al menos una mayúscula",
     });
   }
   if (!LOWERCASE_REGEX.test(password)) {
     errors.push({
       field: "password",
-      message: "Debe incluir al menos una minuscula",
+      message: "Debe incluir al menos una minúscula",
     });
   }
   if (!DIGIT_REGEX.test(password)) {
     errors.push({
       field: "password",
-      message: "Debe incluir al menos un numero",
+      message: "Debe incluir al menos un número",
     });
   }
   if (!SPECIAL_REGEX.test(password)) {
     errors.push({
       field: "password",
-      message: "Debe incluir al menos un caracter especial",
+      message: "Debe incluir al menos un carácter especial",
     });
   }
 

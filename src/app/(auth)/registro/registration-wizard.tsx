@@ -43,7 +43,13 @@ export function RegistrationWizard({ initialStep = "auth" }: RegistrationWizardP
       aria-busy={state.kind === "loading"}
     >
       <StepIndicator currentIndex={currentIndex} state={state} />
-      <div role="region" aria-live="polite" aria-atomic="false">
+      <div
+        key={step}
+        role="region"
+        aria-live="polite"
+        aria-atomic="false"
+        className="animate-in fade-in-0 slide-in-from-right-6 duration-300 ease-out"
+      >
         {isAuthStep ? (
           <Step1Auth
             state={state}
