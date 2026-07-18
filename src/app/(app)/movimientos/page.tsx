@@ -5,7 +5,10 @@ import { getCurrentSession } from "@/lib/auth/services/session";
 import { getDb } from "@/lib/db/client";
 import { bankAccounts } from "@/lib/db/schema";
 import { listUserCategories } from "@/lib/finance/services/catalog";
-import { parseMovementListFilters } from "@/lib/finance/domain/movement-validation";
+import {
+  createDefaultMovementListSearchParams,
+  parseMovementListFilters,
+} from "@/lib/finance/domain/movement-validation";
 import { listMovements } from "@/lib/finance/services/movements";
 import { MovimientosClient } from "./movimientos-client";
 
@@ -28,10 +31,14 @@ export default async function MovimientosPage({
   if (!session) redirect("/login");
 
   const params = toSearchParams(await searchParams);
+  const defaults = createDefaultMovementListSearchParams();
+  if (!params.get("from")) params.set("from", defaults.get("from")!);
+  if (!params.get("to")) params.set("to", defaults.get("to")!);
+  if (!params.get("status")) params.set("status", defaults.get("status")!);
   const parsed = parseMovementListFilters(params);
-  const defaults = parseMovementListFilters(new URLSearchParams());
-  if (!defaults.ok) throw new Error("Los filtros predeterminados de movimientos no son válidos.");
-  const filters = parsed.ok ? parsed.value : defaults.value;
+  const fallback = parseMovementListFilters(createDefaultMovementListSearchParams());
+  if (!fallback.ok) throw new Error("Los filtros predeterminados de movimientos no son válidos.");
+  const filters = parsed.ok ? parsed.value : fallback.value;
   const db = getDb();
   const [result, accounts, categories] = await Promise.all([
     listMovements(session.user.id, filters),
