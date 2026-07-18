@@ -61,10 +61,10 @@ export const InicioDesktop: Story = {
 export const SubrutaActiva: Story = {
   name: "2. Subruta activa (sin CTA)",
   parameters: {
-    ...stateFromPath("/movimientos/cancelacion"),
+    ...stateFromPath("/movimientos"),
     viewport: { defaultViewport: "desktop" },
   },
-  render: (args) => <WithConfig {...args} title="Cancelacion" />,
+  render: (args) => <WithConfig {...args} title="Registro" />,
 };
 
 export const SinConfiguracion: Story = {

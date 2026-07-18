@@ -81,7 +81,7 @@ describe("app-shell-header-store", () => {
 
 describe("deriveTitle", () => {
   it("returns the active leaf label when there is one", () => {
-    expect(deriveTitle("/movimientos/cancelacion")).toBe("Cancelacion");
+    expect(deriveTitle("/movimientos")).toBe("Registro");
     expect(deriveTitle("/presupuestos/alertas")).toBe("Alertas");
     expect(deriveTitle("/configuracion/perfil")).toBe("Perfil");
   });
