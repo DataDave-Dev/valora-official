@@ -55,9 +55,9 @@ export const MovimientosRegistro: Story = {
   parameters: stateFromPath("/movimientos"),
 };
 
-export const MovimientosCancelacionDeepLink: Story = {
-  name: "3. Deep link: /movimientos/cancelacion",
-  parameters: stateFromPath("/movimientos/cancelacion"),
+export const MovimientosActivo: Story = {
+  name: "3. Movimientos activo",
+  parameters: stateFromPath("/movimientos"),
 };
 
 export const PresupuestosAlertas: Story = {
@@ -129,7 +129,7 @@ export const ColapsadoConHijoActivo: Story = {
   name: "12. Colapsado: hijo activo visible (preserva estado)",
   args: { isCollapsed: true },
   decorators: collapsedDecorator,
-  parameters: stateFromPath("/movimientos/cancelacion"),
+  parameters: stateFromPath("/movimientos"),
 };
 
 export const ColapsadoSinMatch: Story = {

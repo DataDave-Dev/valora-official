@@ -32,6 +32,25 @@ export type MovementListFiltersValidationResult =
   | { ok: true; value: MovementListFilters }
   | { ok: false; errors: MovementFieldError[] };
 
+function formatDateOnly(value: Date): string {
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, "0");
+  const day = String(value.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function createDefaultMovementListSearchParams(
+  now = new Date(),
+): URLSearchParams {
+  const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const params = new URLSearchParams();
+  params.set("from", formatDateOnly(start));
+  params.set("to", formatDateOnly(end));
+  params.set("status", "active");
+  return params;
+}
+
 function asRecord(raw: unknown): Record<string, unknown> {
   return raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
 }
@@ -237,13 +256,14 @@ export function parseMovementListFilters(
   params: URLSearchParams,
 ): MovementListFiltersValidationResult {
   const errors: MovementFieldError[] = [];
-  const from = parseDateParam(params.get("from"), "from", errors);
-  const to = parseDateParam(params.get("to"), "to", errors);
+  const defaults = createDefaultMovementListSearchParams();
+  const from = parseDateParam(params.get("from") ?? defaults.get("from"), "from", errors);
+  const to = parseDateParam(params.get("to") ?? defaults.get("to"), "to", errors);
   if (from && to && from > to) {
     errors.push({ field: "to", message: "La fecha final debe ser posterior a la inicial." });
   }
 
-  const rawStatus = params.get("status");
+  const rawStatus = params.get("status") ?? defaults.get("status");
   const status =
     rawStatus === "all"
       ? "all"

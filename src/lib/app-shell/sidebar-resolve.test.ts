@@ -10,7 +10,7 @@ import {
 } from "./sidebar-resolve";
 
 describe("sidebar-navigation", () => {
-  it("expone Inicio como enlace directo y los demas como grupos con hijos", () => {
+  it("expone Inicio y Cuentas como enlaces directos, y conserva grupos en el resto del menu", () => {
     const [home, ...rest] = SIDEBAR_NAVIGATION;
 
     expect(home).toBeDefined();
@@ -20,6 +20,14 @@ describe("sidebar-navigation", () => {
     }
 
     for (const entry of rest) {
+      if (entry.id === "accounts") {
+        expect(isNavGroup(entry)).toBe(false);
+        if (!isNavGroup(entry)) {
+          expect(entry.href).toBe("/cuentas");
+        }
+        continue;
+      }
+
       expect(isNavGroup(entry)).toBe(true);
     }
   });
@@ -31,10 +39,7 @@ describe("sidebar-navigation", () => {
     const movements = findGroup("movements");
     expect(isNavGroup(movements!)).toBe(true);
     if (isNavGroup(movements!)) {
-      expect(movements!.children.map((c) => c.id)).toEqual([
-        "movements-register",
-        "movements-cancel",
-      ]);
+      expect(movements!.children.map((c) => c.id)).toEqual(["movements-register"]);
     }
 
     const budgets = findGroup("budgets");
@@ -80,17 +85,17 @@ describe("sidebar-navigation", () => {
 
 describe("sidebar-resolve", () => {
   it("encuentra un hijo por su href", () => {
-    const result = findLeafByHref("/movimientos/cancelacion");
+    const result = findLeafByHref("/movimientos");
     expect(result?.group.id).toBe("movements");
-    expect(result?.leaf.id).toBe("movements-cancel");
+    expect(result?.leaf.id).toBe("movements-register");
   });
 
   it("resuelve la ruta activa a grupo e hijo correctos", () => {
-    const active = resolveActiveByPath("/movimientos/cancelacion");
+    const active = resolveActiveByPath("/movimientos");
     expect(active.groupId).toBe("movements");
-    expect(active.leafId).toBe("movements-cancel");
+    expect(active.leafId).toBe("movements-register");
     expect(active.group?.id).toBe("movements");
-    expect(active.leaf?.id).toBe("movements-cancel");
+    expect(active.leaf?.id).toBe("movements-register");
   });
 
   it("resuelve Inicio sin grupo cuando se navega al dashboard", () => {

@@ -9,7 +9,6 @@ export type NavItemId =
 
 export type NavChildId =
   | "movements-register"
-  | "movements-cancel"
   | "budgets-categories"
   | "budgets-alerts"
   | "goals-active"
@@ -84,10 +83,7 @@ export const SIDEBAR_NAVIGATION: readonly NavEntry[] = [
     id: "movements",
     label: "Movimientos",
     iconKey: "movements",
-    children: [
-      { id: "movements-register", label: "Registro", href: "/movimientos" },
-      { id: "movements-cancel", label: "Cancelacion", href: "/movimientos/cancelacion" },
-    ],
+    children: [{ id: "movements-register", label: "Registro", href: "/movimientos" }],
   },
   {
     id: "accounts",

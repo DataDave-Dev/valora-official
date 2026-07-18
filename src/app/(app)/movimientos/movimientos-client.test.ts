@@ -50,7 +50,7 @@ describe("movimientos client", () => {
     const empty = renderToStaticMarkup(
       createElement(MovimientosClient, { initial, initialQuery: "status=active", accounts, categories }),
     );
-    expect(empty).toContain("No hay movimientos para estos filtros");
+    expect(empty).toContain("Aún no tienes movimientos en este periodo");
 
     const withMovement = renderToStaticMarkup(
       createElement(MovimientosClient, {
@@ -82,6 +82,6 @@ describe("movimientos client", () => {
     );
     expect(withMovement).toContain("Compra semanal");
     expect(withMovement).toContain("Editar");
-    expect(withMovement).toContain("Cancelar");
+    expect(withMovement).toContain("Abrir acciones para Compra semanal");
   });
 });
