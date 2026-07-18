@@ -16,8 +16,8 @@ export function UserAvatar({ image, initials, className }: UserAvatarProps) {
       aria-hidden="true"
       className={cn(
         "flex items-center justify-center overflow-hidden rounded-full",
-        "bg-gradient-to-br from-primary to-primary/70 font-semibold text-primary-foreground",
-        "ring-1 ring-inset ring-primary/20",
+        "bg-muted font-semibold text-foreground",
+        "ring-1 ring-inset ring-border/70",
         className,
       )}
     >

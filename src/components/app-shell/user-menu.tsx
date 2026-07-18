@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { DropdownMenu } from "radix-ui";
 import { LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLogout } from "./use-logout";
 import { UserAvatar } from "./user-avatar";
@@ -21,18 +22,20 @@ export function UserMenu({ email, image }: UserMenuProps) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           aria-label="Abrir menu de usuario"
           className={cn(
-            "flex size-8 items-center justify-center rounded-full",
+            "rounded-full border-transparent bg-transparent p-0",
             "transition-opacity duration-150",
-            "hover:cursor-pointer hover:opacity-80",
+            "hover:bg-transparent hover:opacity-80",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           )}
         >
           <UserAvatar image={image} initials={initials} className="size-8 text-[11px]" />
-        </button>
+        </Button>
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>

@@ -40,9 +40,9 @@ export function AppShellHeader({ user, onOpenDrawer }: AppShellHeaderProps) {
         onClick={onOpenDrawer}
         aria-label="Abrir menu de navegacion"
         className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground",
+          "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground",
           "transition-colors duration-150",
-          "hover:cursor-pointer hover:bg-muted/70 hover:text-foreground",
+          "hover:bg-muted/70 hover:text-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "lg:hidden",
         )}

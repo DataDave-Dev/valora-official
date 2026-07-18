@@ -78,7 +78,7 @@ export function SidebarDrawer({ user, isOpen, onClose, auth }: SidebarDrawerProp
             type="button"
             onClick={onClose}
             aria-label="Cerrar menu de navegacion"
-            className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:cursor-pointer hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <X className="size-5" aria-hidden="true" />
           </button>

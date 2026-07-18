@@ -138,8 +138,8 @@ export function SidebarNav({ user, isCollapsed = false, auth }: SidebarNavProps)
                   className={cn(
                     "group relative flex items-center gap-3 rounded-lg py-2 text-sm font-medium tracking-tight",
                     isCollapsed ? "justify-center px-1" : "px-3",
-                    "text-muted-foreground transition-colors duration-150",
-                    "hover:cursor-pointer hover:bg-muted/70 hover:text-foreground",
+                    "cursor-pointer text-muted-foreground transition-colors duration-150",
+                    "hover:bg-muted/70 hover:text-foreground",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     isActive &&
                       "bg-primary/10 font-semibold text-primary",
@@ -279,10 +279,10 @@ function SidebarGroup({
         data-active-parent={hasActiveChild || undefined}
         data-open={isOpen || undefined}
         className={cn(
-          "group flex w-full items-center gap-3 rounded-lg py-2 text-sm font-medium tracking-tight",
+          "group flex w-full cursor-pointer items-center gap-3 rounded-lg py-2 text-sm font-medium tracking-tight",
           isCollapsed ? "justify-center px-1" : "px-3",
           "text-foreground/80 transition-colors duration-150",
-          "hover:cursor-pointer hover:bg-muted/70 hover:text-foreground",
+          "hover:bg-muted/70 hover:text-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           hasActiveChild && "bg-muted/80 text-foreground",
         )}
@@ -342,9 +342,9 @@ function SidebarGroup({
                       tabIndex={isOpen ? 0 : -1}
                       data-active={isLeafActive || undefined}
                       className={cn(
-                        "flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] tracking-tight transition-colors duration-150",
+                        "flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-[13px] tracking-tight transition-colors duration-150",
                         "text-muted-foreground",
-                        "hover:cursor-pointer hover:bg-muted/60 hover:text-foreground",
+                        "hover:bg-muted/60 hover:text-foreground",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                         isLeafActive &&
                           "bg-primary/10 font-semibold text-primary",

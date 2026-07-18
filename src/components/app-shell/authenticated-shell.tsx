@@ -37,13 +37,13 @@ export function AuthenticatedShell({ user, auth, children }: AuthenticatedShellP
           data-collapsed={!isSidebarHovered || undefined}
           aria-label="Navegacion principal colapsable"
           className={cn(
-            "hidden border-r border-border bg-background/95 transition-[width] duration-200 ease-out motion-reduce:duration-0 lg:block",
+            "hidden self-start border-r border-border bg-background/95 transition-[width] duration-200 ease-out motion-reduce:duration-0 lg:sticky lg:top-0 lg:block lg:h-dvh",
             isSidebarHovered ? SIDEBAR_EXPANDED_WIDTH : SIDEBAR_COLLAPSED_WIDTH,
           )}
         >
           <div
             className={cn(
-              "flex h-full flex-col py-5",
+              "flex h-full flex-col overflow-y-auto py-5",
               isSidebarHovered ? "px-4 sm:px-6" : "px-2",
             )}
           >
