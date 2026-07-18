@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "../services/session";
-import { logAuthError } from "../lib/log";
+import { logError } from "@/lib/shared/log";
 
 export async function GET(): Promise<NextResponse> {
   try {
@@ -10,7 +10,7 @@ export async function GET(): Promise<NextResponse> {
     }
     return NextResponse.json({ authenticated: true, session });
   } catch (err) {
-    logAuthError("auth.session.error", err, {});
+    logError("auth.session.error", err, {});
     return NextResponse.json(
       { authenticated: false, error: { kind: "internal_error", message: "Error al obtener la sesión" } },
       { status: 500 },

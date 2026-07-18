@@ -1,4 +1,4 @@
-import type { AuthFieldError } from "@/lib/auth/validation";
+import type { AuthFieldError } from "@/lib/auth/domain/validation";
 
 export type RecoveryFailureCode =
   | "validation_error"

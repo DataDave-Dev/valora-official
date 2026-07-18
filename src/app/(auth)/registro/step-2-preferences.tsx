@@ -15,12 +15,12 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   savePreferencesAction,
-} from "@/lib/auth/backend/handlers/actions";
+} from "@/lib/auth/handlers/actions";
 import {
   initialSavePreferencesState,
   type SavePreferencesState,
-} from "@/lib/auth/backend/handlers/form-states";
-import type { AuthState } from "@/lib/auth/states";
+} from "@/lib/auth/client/form-states";
+import type { AuthState } from "@/lib/auth/client/states";
 
 type PrimaryGoal =
   | "ahorrar"

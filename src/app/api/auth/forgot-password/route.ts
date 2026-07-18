@@ -1,3 +1,3 @@
-import { POST } from "@/lib/auth/backend/handlers/recovery-route";
+import { POST } from "@/lib/auth/handlers/recovery-route";
 
 export { POST };

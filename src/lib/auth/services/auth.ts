@@ -1,11 +1,11 @@
 import { headers } from "next/headers";
 import { APIError } from "better-auth/api";
 import { eq } from "drizzle-orm";
-import { auth } from "../better-auth";
-import { getDb } from "../db/client";
-import { users } from "../db/schema";
-import { getClientIp } from "../lib/ip";
-import { logAuthError, logAuthEvent } from "../lib/log";
+import { auth } from "./better-auth";
+import { getDb } from "@/lib/db/client";
+import { users } from "@/lib/db/schema";
+import { getClientIp } from "@/lib/shared/http-ip";
+import { logError, logEvent } from "@/lib/shared/log";
 import { toAuthFailure, type AuthFailure } from "../domain/errors";
 import { toSessionInfo, type SessionInfo } from "../domain/session";
 import { checkAndRecord, type RateLimitResult } from "./rate-limit";
@@ -28,7 +28,7 @@ export async function loginWithPassword(input: {
 
   const rate = await checkAndRecord("login", rateKey);
   if (!rate.allowed) {
-    logAuthEvent("auth.login.rate_limited", { email, ip, retryAfter: rate.retryAfter });
+    logEvent("auth.login.rate_limited", { email, ip, retryAfter: rate.retryAfter });
     return {
       ok: false,
       error: {
@@ -47,7 +47,7 @@ export async function loginWithPassword(input: {
     });
 
     const user = result.response.user;
-    logAuthEvent("auth.login.success", { userId: user.id });
+    logEvent("auth.login.success", { userId: user.id });
     const wizard = await loadWizardState(user.id);
     return {
       ok: true,
@@ -67,16 +67,16 @@ export async function loginWithPassword(input: {
     if (err instanceof APIError) {
       const failure = toAuthFailure(err);
       if (failure.kind === "unverified") {
-        logAuthEvent("auth.login.unverified", { email });
+        logEvent("auth.login.unverified", { email });
         return { ok: false, error: { ...failure, email } };
       }
-      logAuthEvent("auth.login.failed", {
+      logEvent("auth.login.failed", {
         email,
         code: (err.body as { code?: string } | undefined)?.code,
       });
       return { ok: false, error: failure };
     }
-    logAuthError("auth.login.error", err, { email });
+    logError("auth.login.error", err, { email });
     return {
       ok: false,
       error: { kind: "internal_error", message: "Error de autenticación" },
@@ -126,7 +126,7 @@ export async function registerWithPassword(
   const ip = await getClientIp();
   const rate = await checkAndRecord("login", `register:${email}:${ip}`);
   if (!rate.allowed) {
-    logAuthEvent("auth.register.rate_limited", { email, ip, retryAfter: rate.retryAfter });
+    logEvent("auth.register.rate_limited", { email, ip, retryAfter: rate.retryAfter });
     return {
       ok: false,
       error: {
@@ -150,7 +150,7 @@ export async function registerWithPassword(
     });
 
     const user = result.user;
-    logAuthEvent("auth.register.success", { userId: user.id });
+    logEvent("auth.register.success", { userId: user.id });
     return { ok: true, userId: user.id, email };
   } catch (err) {
     if (err instanceof APIError) {
@@ -158,7 +158,7 @@ export async function registerWithPassword(
       if (code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
         const existing = await findUserByEmail(email);
         if (existing && !existing.emailVerified) {
-          logAuthEvent("auth.register.unverified_existing", { email });
+          logEvent("auth.register.unverified_existing", { email });
           return {
             ok: false,
             error: {
@@ -168,7 +168,7 @@ export async function registerWithPassword(
             },
           };
         }
-        logAuthEvent("auth.register.email_taken", { email });
+        logEvent("auth.register.email_taken", { email });
         return {
           ok: false,
           error: {
@@ -207,14 +207,14 @@ export async function registerWithPassword(
           error: { kind: "rate_limited", message: "Demasiados intentos. Intenta más tarde." },
         };
       }
-      logAuthError("auth.register.error", err, { email, code });
+      logError("auth.register.error", err, { email, code });
       return {
         ok: false,
         error: { kind: "internal_error", message: "No pudimos crear tu cuenta. Intenta de nuevo." },
       };
     }
     if (isNetworkError(err)) {
-      logAuthError("auth.register.network_error", err, { email });
+      logError("auth.register.network_error", err, { email });
       return {
         ok: false,
         error: {
@@ -223,7 +223,7 @@ export async function registerWithPassword(
         },
       };
     }
-    logAuthError("auth.register.error", err, { email });
+    logError("auth.register.error", err, { email });
     return {
       ok: false,
       error: { kind: "internal_error", message: "No pudimos crear tu cuenta. Intenta de nuevo." },

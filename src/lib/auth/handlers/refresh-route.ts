@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { refreshSession } from "../services/session";
-import { logAuthError } from "../lib/log";
+import { logError } from "@/lib/shared/log";
 
 export async function POST(): Promise<NextResponse> {
   try {
@@ -18,7 +18,7 @@ export async function POST(): Promise<NextResponse> {
     }
     return response;
   } catch (err) {
-    logAuthError("auth.refresh.error", err, {});
+    logError("auth.refresh.error", err, {});
     return NextResponse.json(
       { authenticated: false, error: { kind: "internal_error", message: "Error al refrescar la sesión" } },
       { status: 500 },

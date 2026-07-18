@@ -7,15 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popup } from "@/components/ui/popup";
-import type { AuthFieldError } from "@/lib/auth/states";
+import type { AuthFieldError } from "@/lib/auth/client/states";
 import {
   initialLoginFormState,
   initialResendState,
-} from "@/lib/auth/backend/handlers/form-states";
+} from "@/lib/auth/client/form-states";
 import {
   loginAction,
   resendVerificationAction,
-} from "@/lib/auth/backend/handlers/actions";
+} from "@/lib/auth/handlers/actions";
 
 function GoogleIcon({ className }: { className?: string }) {
   return (

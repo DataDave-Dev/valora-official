@@ -1,3 +1,3 @@
-import { POST } from "@/lib/auth/backend/handlers/refresh-route";
+import { POST } from "@/lib/auth/handlers/refresh-route";
 
 export { POST };

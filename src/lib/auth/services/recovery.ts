@@ -3,15 +3,15 @@ import { APIError } from "better-auth/api";
 import {
   AUTH_RESET_CALLBACK_PATH,
   auth,
-} from "../better-auth";
-import { getClientIp } from "../lib/ip";
-import { logAuthError, logAuthEvent } from "../lib/log";
+} from "./better-auth";
+import { getClientIp } from "@/lib/shared/http-ip";
+import { logError, logEvent } from "@/lib/shared/log";
 import { checkAndRecord } from "./rate-limit";
 import {
   type RecoveryFailure,
   type RecoveryResult,
 } from "../domain/recovery";
-import { validateEmail, validatePasswordStrength } from "@/lib/auth/validation";
+import { validateEmail, validatePasswordStrength } from "@/lib/auth/domain/validation";
 
 function mapApiError(err: unknown): RecoveryFailure {
   if (err instanceof APIError) {
@@ -62,7 +62,7 @@ export async function requestPasswordReset(
   const ip = await getClientIp();
   const rate = await checkAndRecord("recovery", `recovery:${normalized}:${ip}`);
   if (!rate.allowed) {
-    logAuthEvent("auth.recovery.rate_limited", { email: normalized, ip, retryAfter: rate.retryAfter });
+    logEvent("auth.recovery.rate_limited", { email: normalized, ip, retryAfter: rate.retryAfter });
     return {
       ok: false,
       error: {
@@ -78,10 +78,10 @@ export async function requestPasswordReset(
       body: { email: normalized, redirectTo: AUTH_RESET_CALLBACK_PATH },
       headers: hdrs,
     });
-    logAuthEvent("auth.recovery.requested", { email: normalized });
+    logEvent("auth.recovery.requested", { email: normalized });
     return { ok: true, value: { ok: true } };
   } catch (err) {
-    logAuthError("auth.recovery.error", err, { email: normalized });
+    logError("auth.recovery.error", err, { email: normalized });
     return { ok: false, error: mapApiError(err) };
   }
 }
@@ -108,10 +108,10 @@ export async function resetPasswordWithToken(
       body: { newPassword, token },
       headers: hdrs,
     });
-    logAuthEvent("auth.recovery.reset", { tokenPrefix: token.slice(0, 8) });
+    logEvent("auth.recovery.reset", { tokenPrefix: token.slice(0, 8) });
     return { ok: true, value: { ok: true } };
   } catch (err) {
-    logAuthError("auth.recovery.error", err, {});
+    logError("auth.recovery.error", err, {});
     return { ok: false, error: mapApiError(err) };
   }
 }

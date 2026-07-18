@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { getDb } from "../db/client";
-import { authRateLimits } from "../db/schema";
+import { getDb } from "@/lib/db/client";
+import { authRateLimits } from "@/lib/db/schema";
 
 export const RATE_LIMIT_CONFIG = {
   login: { limit: 5, windowSeconds: 15 * 60 },

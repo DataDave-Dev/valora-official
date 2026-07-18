@@ -6,6 +6,12 @@ import * as schema from "./schema";
 
 type Db = BetterSQLite3Database<typeof schema>;
 
+/**
+ * Transaction handle passed to `db.transaction(...)`. Services that need to
+ * compose into a caller's transaction take this instead of calling `getDb()`.
+ */
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
 const DEFAULT_SQLITE_PATH = "./data/valora.sqlite";
 
 function resolveSqlitePath(): string {
@@ -46,5 +52,5 @@ export function getDb(): Db {
   return _db;
 }
 
-export type { Db };
+export type { Db, Tx };
 export { schema };

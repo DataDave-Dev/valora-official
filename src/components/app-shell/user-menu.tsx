@@ -6,12 +6,14 @@ import { DropdownMenu } from "radix-ui";
 import { LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLogout } from "./use-logout";
+import { UserAvatar } from "./user-avatar";
 
 type UserMenuProps = {
   email: string;
+  image?: string | null;
 };
 
-export function UserMenu({ email }: UserMenuProps) {
+export function UserMenu({ email, image }: UserMenuProps) {
   const initials = useMemo(() => initialsFromEmail(email), [email]);
   const displayName = useMemo(() => displayNameFromEmail(email), [email]);
   const { logout, isPending } = useLogout();
@@ -29,12 +31,7 @@ export function UserMenu({ email }: UserMenuProps) {
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           )}
         >
-          <span
-            aria-hidden="true"
-            className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-[11px] font-semibold text-primary-foreground ring-1 ring-inset ring-primary/20"
-          >
-            {initials}
-          </span>
+          <UserAvatar image={image} initials={initials} className="size-8 text-[11px]" />
         </button>
       </DropdownMenu.Trigger>
 

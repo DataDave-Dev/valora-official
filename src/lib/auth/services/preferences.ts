@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { auth } from "../better-auth";
-import { getDb } from "../db/client";
-import { users } from "../db/schema";
-import { logAuthError, logAuthEvent } from "../lib/log";
+import { auth } from "./better-auth";
+import { getDb } from "@/lib/db/client";
+import { users } from "@/lib/db/schema";
+import { logError, logEvent } from "@/lib/shared/log";
 import { toAuthFailure, type AuthFailure } from "../domain/errors";
 
 export type PrimaryGoal =
@@ -42,14 +42,14 @@ export async function savePreferences(
   try {
     const db = getDb();
     await db.update(users).set(patch).where(eq(users.id, userId));
-    logAuthEvent("auth.preferences.saved", {
+    logEvent("auth.preferences.saved", {
       userId,
       skipped: input.skipped,
       goal: input.skipped ? null : input.primaryGoal,
     });
     return { ok: true };
   } catch (err) {
-    logAuthError("auth.preferences.error", err, { userId });
+    logError("auth.preferences.error", err, { userId });
     return {
       ok: false,
       error: toAuthFailure(err),

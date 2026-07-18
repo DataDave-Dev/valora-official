@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
 import { APIError } from "better-auth/api";
-import { auth } from "../better-auth";
-import { getClientIp } from "../lib/ip";
-import { logAuthError, logAuthEvent } from "../lib/log";
+import { auth } from "./better-auth";
+import { getClientIp } from "@/lib/shared/http-ip";
+import { logError, logEvent } from "@/lib/shared/log";
 import { checkAndRecord } from "./rate-limit";
-import { validateEmail, type AuthFieldError } from "@/lib/auth/validation";
+import { validateEmail, type AuthFieldError } from "@/lib/auth/domain/validation";
 
 export type ResendErrorKind =
   | "validation_error"
@@ -40,7 +40,7 @@ export async function resendVerificationEmail(
   const ip = await getClientIp();
   const rate = await checkAndRecord("verify", `verify:${normalized}:${ip}`);
   if (!rate.allowed) {
-    logAuthEvent("auth.verify.rate_limited", { email: normalized, ip, retryAfter: rate.retryAfter });
+    logEvent("auth.verify.rate_limited", { email: normalized, ip, retryAfter: rate.retryAfter });
     return {
       ok: false,
       error: {
@@ -56,7 +56,7 @@ export async function resendVerificationEmail(
       body: { email: normalized, callbackURL: "/post-auth" },
       headers: hdrs,
     });
-    logAuthEvent("auth.verify.resent", { email: normalized });
+    logEvent("auth.verify.resent", { email: normalized });
     return { ok: true };
   } catch (err) {
     if (err instanceof APIError) {
@@ -79,7 +79,7 @@ export async function resendVerificationEmail(
         };
       }
     }
-    logAuthError("auth.verify.error", err, { email: normalized });
+    logError("auth.verify.error", err, { email: normalized });
     return {
       ok: false,
       error: {

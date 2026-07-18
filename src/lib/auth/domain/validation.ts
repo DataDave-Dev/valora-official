@@ -1,4 +1,4 @@
-import type { AuthFieldError } from "./states";
+import type { AuthFieldError } from "../client/states";
 
 export type { AuthFieldError };
 

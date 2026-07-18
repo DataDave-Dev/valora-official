@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { auth } from "../better-auth";
-import { getDb } from "../db/client";
-import { financialOnboardingProgress } from "../db/schema";
+import { auth } from "./better-auth";
+import { getDb } from "@/lib/db/client";
+import { financialOnboardingProgress } from "@/lib/db/schema";
 import {
   toSessionInfo,
   type SessionInfo,
@@ -27,6 +27,7 @@ export async function getCurrentSession(): Promise<SessionInfo | null> {
     id: result.user.id,
     email: result.user.email,
     emailVerified: result.user.emailVerified,
+    image: result.user.image ?? null,
     firstAccess: result.user.firstAccess,
     preferencesCompletedAt: result.user.preferencesCompletedAt,
     preferencesSkippedAt: result.user.preferencesSkippedAt,
@@ -54,6 +55,7 @@ export async function refreshSession(): Promise<SessionWithHeaders | null> {
       id: response.user.id,
       email: response.user.email,
       emailVerified: response.user.emailVerified,
+      image: response.user.image ?? null,
       firstAccess: response.user.firstAccess,
       preferencesCompletedAt: response.user.preferencesCompletedAt,
       preferencesSkippedAt: response.user.preferencesSkippedAt,

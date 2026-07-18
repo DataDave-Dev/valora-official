@@ -13,6 +13,7 @@ export type SessionInfo = {
     id: string;
     email: string;
     emailVerified: boolean;
+    image: string | null;
     firstAccess: boolean;
     preferencesCompleted: boolean;
     preferencesSkipped: boolean;
@@ -48,6 +49,7 @@ export function toSessionInfo(user: {
   id: string;
   email: string;
   emailVerified: boolean;
+  image?: string | null | undefined;
   firstAccess: boolean | null | undefined;
   preferencesCompletedAt?: Date | null | undefined;
   preferencesSkippedAt?: Date | null | undefined;
@@ -63,6 +65,7 @@ export function toSessionInfo(user: {
       id: user.id,
       email: user.email,
       emailVerified: user.emailVerified,
+      image: user.image ?? null,
       firstAccess,
       preferencesCompleted,
       preferencesSkipped,

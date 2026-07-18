@@ -1,9 +1,9 @@
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { getDb } from "./db/client";
-import * as schema from "./db/schema";
-import { getEmailAdapter } from "./email";
+import { getDb } from "@/lib/db/client";
+import * as schema from "@/lib/db/schema";
+import { getEmailAdapter } from "../email";
 
 const DEV_SECRET = "valora-dev-only-secret-replace-in-production-please";
 

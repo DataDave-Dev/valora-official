@@ -16,7 +16,7 @@ import { savePreferences } from "../services/preferences";
 import {
   validateLoginInput,
   validateRegistrationInput,
-} from "@/lib/auth/validation";
+} from "@/lib/auth/domain/validation";
 import type {
   LoginFormState,
   RegisterFormState,
@@ -24,7 +24,7 @@ import type {
   ResetPasswordState,
   ResendVerificationState,
   SavePreferencesState,
-} from "./form-states";
+} from "../client/form-states";
 
 export async function loginAction(
   _prev: LoginFormState,
