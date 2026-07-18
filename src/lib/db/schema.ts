@@ -1,5 +1,7 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
+  blob,
+  check,
   index,
   integer,
   real,
@@ -44,6 +46,17 @@ export const users = sqliteTable(
   },
   (table) => [uniqueIndex("users_email_unique").on(table.email)],
 );
+
+export const userAvatars = sqliteTable("user_avatars", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  mime: text("mime").notNull(),
+  bytes: blob("bytes", { mode: "buffer" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
 
 export const accounts = sqliteTable(
   "accounts",
@@ -200,9 +213,74 @@ export const bankAccounts = sqliteTable(
     paymentToAvoidInterest: real("payment_to_avoid_interest"),
     interestRate: real("interest_rate"),
     annualFee: real("annual_fee"),
+    status: text("status", { enum: ["active", "inactive"] })
+      .notNull()
+      .default("active"),
+    inactiveAt: integer("inactive_at", { mode: "timestamp" }),
     ...timestamps,
   },
-  (table) => [index("bank_accounts_user_id_idx").on(table.userId)],
+  (table) => [
+    index("bank_accounts_user_id_idx").on(table.userId),
+    index("bank_accounts_user_status_name_idx").on(
+      table.userId,
+      table.status,
+      table.name,
+    ),
+  ],
+);
+
+export const movements = sqliteTable(
+  "movements",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type", { enum: ["income", "expense"] }).notNull(),
+    amount: real("amount").notNull(),
+    currency: text("currency").notNull(),
+    occurredAt: integer("occurred_at", { mode: "timestamp" }).notNull(),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => bankAccounts.id),
+    categoryId: text("category_id")
+      .notNull()
+      .references(() => catalogCategories.id),
+    subcategoryId: text("subcategory_id").references(
+      () => catalogSubcategories.id,
+    ),
+    description: text("description").notNull(),
+    notes: text("notes"),
+    status: text("status", { enum: ["active", "cancelled"] })
+      .notNull()
+      .default("active"),
+    cancellationReason: text("cancellation_reason"),
+    cancelledAt: integer("cancelled_at", { mode: "timestamp" }),
+    ...timestamps,
+  },
+  (table) => [
+    index("movements_user_occurred_at_idx").on(table.userId, table.occurredAt),
+    index("movements_user_status_occurred_at_idx").on(
+      table.userId,
+      table.status,
+      table.occurredAt,
+    ),
+    index("movements_user_account_occurred_at_idx").on(
+      table.userId,
+      table.accountId,
+      table.occurredAt,
+    ),
+    index("movements_user_category_occurred_at_idx").on(
+      table.userId,
+      table.categoryId,
+      table.occurredAt,
+    ),
+    check("movements_amount_positive", sql`${table.amount} > 0`),
+    check(
+      "movements_cancellation_state",
+      sql`(${table.status} = 'active' AND ${table.cancelledAt} IS NULL AND ${table.cancellationReason} IS NULL) OR (${table.status} = 'cancelled' AND ${table.cancelledAt} IS NOT NULL AND length(trim(${table.cancellationReason})) > 0)`,
+    ),
+  ],
 );
 
 export const loans = sqliteTable(
@@ -313,6 +391,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   onboardingProgress: many(financialOnboardingProgress),
   catalogCategories: many(catalogCategories),
   bankAccounts: many(bankAccounts),
+  movements: many(movements),
   loans: many(loans),
   investments: many(investments),
   budgets: many(budgets),
@@ -358,6 +437,23 @@ export const catalogSubcategoriesRelations = relations(
 export const bankAccountsRelations = relations(bankAccounts, ({ one, many }) => ({
   user: one(users, { fields: [bankAccounts.userId], references: [users.id] }),
   savingsGoals: many(savingsGoals),
+  movements: many(movements),
+}));
+
+export const movementsRelations = relations(movements, ({ one }) => ({
+  user: one(users, { fields: [movements.userId], references: [users.id] }),
+  account: one(bankAccounts, {
+    fields: [movements.accountId],
+    references: [bankAccounts.id],
+  }),
+  category: one(catalogCategories, {
+    fields: [movements.categoryId],
+    references: [catalogCategories.id],
+  }),
+  subcategory: one(catalogSubcategories, {
+    fields: [movements.subcategoryId],
+    references: [catalogSubcategories.id],
+  }),
 }));
 
 export const loansRelations = relations(loans, ({ one }) => ({
@@ -413,6 +509,8 @@ export type CatalogSubcategory = typeof catalogSubcategories.$inferSelect;
 export type NewCatalogSubcategory = typeof catalogSubcategories.$inferInsert;
 export type BankAccount = typeof bankAccounts.$inferSelect;
 export type NewBankAccount = typeof bankAccounts.$inferInsert;
+export type Movement = typeof movements.$inferSelect;
+export type NewMovement = typeof movements.$inferInsert;
 export type Loan = typeof loans.$inferSelect;
 export type NewLoan = typeof loans.$inferInsert;
 export type Investment = typeof investments.$inferSelect;

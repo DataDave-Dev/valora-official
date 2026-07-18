@@ -1,22 +1,19 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { deriveTitle } from "@/lib/app-shell/header-derive";
 import {
   getAppShellHeaderConfig,
   subscribeAppShellHeaderConfig,
-  type AppShellHeaderCta,
   type AppShellHeaderConfig,
 } from "./app-shell-header-store";
 import { UserMenu } from "./user-menu";
 
 type AppShellHeaderProps = {
-  user: { email: string };
+  user: { email: string; image?: string | null };
   onOpenDrawer: () => void;
 };
 
@@ -58,26 +55,9 @@ export function AppShellHeader({ user, onOpenDrawer }: AppShellHeaderProps) {
       </h1>
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        {viewConfig?.cta ? <HeaderCta cta={viewConfig.cta} /> : null}
-        <UserMenu email={user.email} />
+        <UserMenu email={user.email} image={user.image} />
       </div>
     </header>
-  );
-}
-
-function HeaderCta({ cta }: { cta: AppShellHeaderCta }) {
-  if ("href" in cta) {
-    return (
-      <Button asChild size="sm">
-        <Link href={cta.href}>{cta.label}</Link>
-      </Button>
-    );
-  }
-
-  return (
-    <Button type="button" size="sm" onClick={cta.onClick}>
-      {cta.label}
-    </Button>
   );
 }
 

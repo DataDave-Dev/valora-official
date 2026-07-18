@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   createSidebarAuth,
   defaultSidebarAuth,
-} from "../sidebar-auth";
+} from "./sidebar-auth";
 import {
   filterNavigation,
   isEntryVisible,
   isLeafVisible,
-} from "../sidebar-filter";
+} from "./sidebar-filter";
 import {
   isNavGroup,
   SIDEBAR_NAVIGATION,
@@ -15,7 +15,7 @@ import {
   type NavGroup,
   type NavLeaf,
   type NavLink,
-} from "../sidebar-navigation";
+} from "./sidebar-navigation";
 
 describe("sidebar-auth", () => {
   it("defaultSidebarAuth siempre concede", () => {

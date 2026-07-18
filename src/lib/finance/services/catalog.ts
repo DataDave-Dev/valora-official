@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { eq, and } from "drizzle-orm";
-import { getDb } from "../auth/backend/db/client";
+import { getDb } from "@/lib/db/client";
 import {
   catalogCategories,
   catalogSubcategories,
   type CatalogCategory,
   type CatalogSubcategory,
-} from "../auth/backend/db/schema";
-import { logFinanceEvent, logFinanceError } from "./lib/log";
+} from "@/lib/db/schema";
+import { logEvent, logError } from "@/lib/shared/log";
 
 export type CloneMasterCatalogResult = {
   categories: number;
@@ -87,7 +87,7 @@ export async function ensureUserCatalog(
   try {
     const result = await cloneMasterCatalogForUser(userId);
     if (!result.skipped) {
-      logFinanceEvent("finance.catalog.cloned", {
+      logEvent("finance.catalog.cloned", {
         userId,
         categories: result.categories,
         subcategories: result.subcategories,
@@ -95,7 +95,7 @@ export async function ensureUserCatalog(
     }
     return result;
   } catch (err) {
-    logFinanceError("finance.catalog.clone.error", err, { userId });
+    logError("finance.catalog.clone.error", err, { userId });
     return { categories: 0, subcategories: 0, skipped: true };
   }
 }
@@ -111,7 +111,7 @@ export type ApplyCatalogResult = {
 
 export async function applyCatalogCustomizations(
   userId: string,
-  draft: import("./domain/wizard").CatalogDraft,
+  draft: import("../domain/wizard").CatalogDraft,
 ): Promise<ApplyCatalogResult> {
   const db = getDb();
   const result: ApplyCatalogResult = {

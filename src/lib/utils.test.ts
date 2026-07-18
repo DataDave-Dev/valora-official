@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstName } from "../utils";
+import { firstName } from "./utils";
 
 describe("firstName", () => {
   it("devuelve la primera palabra cuando hay varias separadas por espacio", () => {

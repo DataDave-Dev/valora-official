@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Loader2, Pencil, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatMoney } from "@/lib/finance/ui/format";
+import { formatMoney } from "@/lib/finance/client/format";
 import { resolveEntityCurrency } from "@/lib/finance/domain/currency";
 import type { WizardState, WizardStep } from "@/lib/finance/domain/wizard";
 

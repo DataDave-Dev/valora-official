@@ -8,7 +8,7 @@ import { SidebarNav } from "@/components/app-shell/sidebar-nav";
 import type { SidebarAuth } from "@/lib/app-shell/sidebar-auth";
 
 type SidebarDrawerProps = {
-  user: { email: string };
+  user: { email: string; image?: string | null };
   isOpen: boolean;
   onClose: () => void;
   auth?: SidebarAuth;

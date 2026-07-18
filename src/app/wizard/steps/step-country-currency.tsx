@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { CountryCurrencyDraft } from "@/lib/finance/domain/wizard";
-import { COUNTRY_OPTIONS, type CountryOption } from "../wizard-constants";
+import { COUNTRY_OPTIONS, type CountryOption } from "@/lib/finance/domain/countries";
 import { Field, FieldGroup, Select } from "../components/field";
 import { StepFooter } from "../components/step-footer";
 import { StepHeader } from "../components/step-header";

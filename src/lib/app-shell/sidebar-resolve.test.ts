@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   SIDEBAR_NAVIGATION,
   isNavGroup,
-} from "../sidebar-navigation";
+} from "./sidebar-navigation";
 import {
   findLeafByHref,
   isPathActive,
   resolveActiveByPath,
-} from "../sidebar-resolve";
+} from "./sidebar-resolve";
 
 describe("sidebar-navigation", () => {
   it("expone Inicio como enlace directo y los demas como grupos con hijos", () => {
