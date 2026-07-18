@@ -4,8 +4,8 @@ const sqlitePath = process.env.SQLITE_PATH ?? "./data/valora.sqlite";
 
 export default defineConfig({
   dialect: "sqlite",
-  schema: "./src/lib/auth/backend/db/schema.ts",
-  out: "./src/lib/auth/backend/db/migrations",
+  schema: "./src/lib/db/schema.ts",
+  out: "./src/lib/db/migrations",
   dbCredentials: {
     url: sqlitePath,
   },

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { AuthenticatedShell } from "@/components/app-shell/authenticated-shell";
-import { getCurrentSession } from "@/lib/auth/backend/services/session";
+import { getCurrentSession } from "@/lib/auth/services/session";
 
 export default async function AppLayout({
   children,
@@ -22,7 +22,9 @@ export default async function AppLayout({
   }
 
   return (
-    <AuthenticatedShell user={{ email: session.user.email }}>
+    <AuthenticatedShell
+      user={{ email: session.user.email, image: session.user.image }}
+    >
       {children}
     </AuthenticatedShell>
   );

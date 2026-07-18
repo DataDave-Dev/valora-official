@@ -6,8 +6,8 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { initialRequestResetState } from "@/lib/auth/backend/handlers/form-states";
-import { requestPasswordResetAction } from "@/lib/auth/backend/handlers/actions";
+import { initialRequestResetState } from "@/lib/auth/client/form-states";
+import { requestPasswordResetAction } from "@/lib/auth/handlers/actions";
 
 function FieldError({
   id,

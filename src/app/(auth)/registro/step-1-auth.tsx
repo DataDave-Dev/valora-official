@@ -7,16 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { checkPasswordRules } from "@/lib/auth/validation";
+import { checkPasswordRules } from "@/lib/auth/domain/validation";
 import {
   initialRegisterFormState,
   initialResendState,
-} from "@/lib/auth/backend/handlers/form-states";
+} from "@/lib/auth/client/form-states";
 import {
   registerAction,
   resendVerificationAction,
-} from "@/lib/auth/backend/handlers/actions";
-import type { AuthAction, AuthState } from "@/lib/auth/states";
+} from "@/lib/auth/handlers/actions";
+import type { AuthAction, AuthState } from "@/lib/auth/client/states";
 
 type Step1AuthProps = {
   state: AuthState;

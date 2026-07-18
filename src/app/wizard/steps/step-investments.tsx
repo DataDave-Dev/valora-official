@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatMoney } from "@/lib/finance/ui/format";
+import { formatMoney } from "@/lib/finance/client/format";
 import type { InvestmentDraft, InvestmentsDraft } from "@/lib/finance/domain/wizard";
-import { COUNTRY_OPTIONS, RISK_LABELS } from "../wizard-constants";
+import { COUNTRY_OPTIONS } from "@/lib/finance/domain/countries";
+import { RISK_LABELS } from "../wizard-constants";
 import { Field, FieldGroup, Select, TextInput } from "../components/field";
 import { StepFooter } from "../components/step-footer";
 import { StepHeader, DetailsToggle } from "../components/step-header";

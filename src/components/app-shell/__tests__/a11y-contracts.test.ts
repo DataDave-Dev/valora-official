@@ -139,8 +139,11 @@ describe("a11y: authenticated-shell", () => {
 describe("a11y: deep-link contract (sidebar auto-open parent)", () => {
   it("wiring: openId cae a active.groupId para auto-abrir el padre en deep-link", () => {
     const sidebarSource = read(SIDEBAR_NAV);
+    // Manual toggle gana; con manualOpenId=null (deep-link fresco) cae al grupo
+    // activo, auto-abriendo el padre. Al cambiar de ruta se limpia el toggle.
     expect(sidebarSource).toMatch(
-      /const openId = active\.groupId \?\? manualOpenId;/,
+      /const openId = manualOpenId \?\? active\.groupId;/,
     );
+    expect(sidebarSource).toMatch(/setLastPathname\(pathname\)/);
   });
 });

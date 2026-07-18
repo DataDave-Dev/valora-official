@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { headers } from "next/headers";
-import { auth } from "../../auth/backend/better-auth";
-import { listUserCategories } from "../catalog";
+import { auth } from "@/lib/auth/services/better-auth";
+import { listUserCategories } from "../services/catalog";
 import type { WizardFailureCode } from "../domain/errors";
 
 export async function GET(_req: NextRequest): Promise<NextResponse> {

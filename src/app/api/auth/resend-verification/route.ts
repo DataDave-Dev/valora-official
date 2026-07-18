@@ -1,3 +1,3 @@
-import { POST } from "@/lib/auth/backend/handlers/verification-route";
+import { POST } from "@/lib/auth/handlers/verification-route";
 
 export { POST };

@@ -1,6 +1,7 @@
 export type NavItemId =
   | "home"
   | "movements"
+  | "accounts"
   | "budgets"
   | "goals"
   | "reports"
@@ -60,6 +61,7 @@ export type NavLink = {
 export type NavIconKey =
   | "home"
   | "movements"
+  | "accounts"
   | "budgets"
   | "goals"
   | "reports"
@@ -86,6 +88,12 @@ export const SIDEBAR_NAVIGATION: readonly NavEntry[] = [
       { id: "movements-register", label: "Registro", href: "/movimientos" },
       { id: "movements-cancel", label: "Cancelacion", href: "/movimientos/cancelacion" },
     ],
+  },
+  {
+    id: "accounts",
+    label: "Cuentas",
+    href: "/cuentas",
+    iconKey: "accounts",
   },
   {
     id: "budgets",

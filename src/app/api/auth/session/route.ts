@@ -1,3 +1,3 @@
-import { GET } from "@/lib/auth/backend/handlers/session-route";
+import { GET } from "@/lib/auth/handlers/session-route";
 
 export { GET };

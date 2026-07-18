@@ -1,3 +1,5 @@
+import { validateAccountsDraft } from "./accounts";
+
 export const WIZARD_STEPS = [
   "country_currency",
   "catalog",
@@ -239,52 +241,10 @@ export function validateCountryCurrency(
 export function validateBankAccounts(
   input: unknown,
 ): WizardValidationResult<BankAccountsDraft> {
-  const rec = asRecord(input);
-  if (!rec) return { ok: false, errors: [fail("root", "Datos invalidos")] };
-  const raw = asArray(rec.accounts) ?? [];
-  const errors: FieldError[] = [];
-  const accounts: BankAccountDraft[] = [];
-  raw.forEach((item, i) => {
-    const r = asRecord(item);
-    if (!r) {
-      errors.push(fail(`accounts[${i}]`, "Cuenta invalida"));
-      return;
-    }
-    const typeRaw = asString(r.type);
-    if (typeRaw !== "debit" && typeRaw !== "credit" && typeRaw !== "savings" && typeRaw !== "cash") {
-      errors.push(fail(`accounts[${i}].type`, "Tipo de cuenta invalido"));
-      return;
-    }
-    const name = asString(r.name);
-    if (!name) errors.push(fail(`accounts[${i}].name`, "Nombre requerido"));
-    const institution = asString(r.institution);
-    if (!institution) errors.push(fail(`accounts[${i}].institution`, "Institucion requerida"));
-    const currency = validateCurrencyField(asString(r.currency), `accounts[${i}].currency`);
-    if (!currency.ok) errors.push(currency.error);
-    if (!name || !institution || !currency.ok) return;
-    accounts.push({
-      id: asString(r.id) ?? undefined,
-      type: typeRaw,
-      name,
-      institution,
-      currency: currency.value,
-      alias: asString(r.alias),
-      lastFourDigits: asString(r.lastFourDigits),
-      notes: asString(r.notes),
-      currentBalance: asNumber(r.currentBalance),
-      initialBalance: asNumber(r.initialBalance),
-      statementBalance: asNumber(r.statementBalance),
-      creditLimit: asNumber(r.creditLimit),
-      statementClosingDay: asNumber(r.statementClosingDay),
-      paymentDueDay: asNumber(r.paymentDueDay),
-      minimumPayment: asNumber(r.minimumPayment),
-      paymentToAvoidInterest: asNumber(r.paymentToAvoidInterest),
-      interestRate: asNumber(r.interestRate),
-      annualFee: asNumber(r.annualFee),
-    });
-  });
-  if (errors.length > 0) return { ok: false, errors };
-  return { ok: true, value: { accounts } };
+  const result = validateAccountsDraft(input);
+  return result.ok
+    ? { ok: true, value: result.value }
+    : { ok: false, errors: result.errors };
 }
 
 export function validateLoans(input: unknown): WizardValidationResult<LoansDraft> {

@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatMoney } from "@/lib/finance/ui/format";
+import { formatMoney } from "@/lib/finance/client/format";
 import type { BankAccountDraft, BankAccountsDraft } from "@/lib/finance/domain/wizard";
+import { COUNTRY_OPTIONS } from "@/lib/finance/domain/countries";
 import {
   ACCOUNT_TYPE_DESCRIPTIONS,
   ACCOUNT_TYPE_LABELS,
-  COUNTRY_OPTIONS,
   type AccountType,
 } from "../wizard-constants";
 import { Field, FieldGroup, Select, TextInput } from "../components/field";

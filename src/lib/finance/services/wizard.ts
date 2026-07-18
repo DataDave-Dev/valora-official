@@ -1,15 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { auth } from "../../auth/backend/better-auth";
-import { getDb } from "../../auth/backend/db/client";
+import { auth } from "@/lib/auth/services/better-auth";
+import { getDb } from "@/lib/db/client";
 import {
   financialOnboardingProgress,
   users,
   type FinancialOnboardingProgress,
-} from "../../auth/backend/db/schema";
-import { applyCatalogCustomizations } from "../catalog";
-import { logFinanceError, logFinanceEvent } from "../lib/log";
+} from "@/lib/db/schema";
+import { applyCatalogCustomizations } from "./catalog";
+import { materializeDraftIn } from "./wizard-materialize";
+import { logError, logEvent } from "@/lib/shared/log";
 import {
   type WizardFailure,
   type WizardFieldError,
@@ -50,7 +51,7 @@ export async function getWizardStateForCurrentUser(): Promise<
     const state = await getWizardStateByUserId(userId);
     return { ok: true, value: state };
   } catch (err) {
-    logFinanceError("finance.wizard.read.error", err);
+    logError("finance.wizard.read.error", err);
     if (err instanceof WizardServiceError) return { ok: false, error: err.failure };
     return { ok: false, error: toWizardFailure(err) };
   }
@@ -98,7 +99,7 @@ export async function saveWizardStep(
     const state = await saveWizardStepInternal(userId, input);
     return { ok: true, value: state };
   } catch (err) {
-    logFinanceError("finance.wizard.save.error", err, { step: input.step });
+    logError("finance.wizard.save.error", err, { step: input.step });
     if (err instanceof WizardServiceError) return { ok: false, error: err.failure };
     return { ok: false, error: toWizardFailure(err) };
   }
@@ -158,14 +159,14 @@ async function saveWizardStepInternal(
 
   if (input.step === "catalog" && input.draft.catalog) {
     const result = await applyCatalogCustomizations(userId, input.draft.catalog);
-    logFinanceEvent("finance.catalog.applied", { userId, ...result });
+    logEvent("finance.catalog.applied", { userId, ...result });
   }
 
   const fresh = await loadRow(userId);
   if (!fresh) {
     throw new WizardServiceError(WIZARD_INTERNAL_ERROR);
   }
-  logFinanceEvent("finance.wizard.save.ok", {
+  logEvent("finance.wizard.save.ok", {
     userId,
     step: input.step,
     completed: patch.completedSteps,
@@ -191,22 +192,41 @@ export async function completeWizard(): Promise<
         },
       };
     }
+    if (existing.finishedAt) {
+      return {
+        ok: false,
+        error: {
+          kind: "conflict",
+          message: "El onboarding ya fue finalizado.",
+        },
+      };
+    }
+
+    const stateBeforeClose = buildWizardState(existing);
     const now = new Date();
     const db = getDb();
-    await db
-      .update(financialOnboardingProgress)
-      .set({
-        reentryFlag: false,
-        finishedAt: now,
-        updatedAt: now,
-      })
-      .where(eq(financialOnboardingProgress.userId, userId));
+
+    // Materialize + write the remapped draft back + close, atomically. The
+    // write-back is what keeps a re-run from duplicating rows.
+    const counts = db.transaction((tx) => {
+      const result = materializeDraftIn(tx, userId, stateBeforeClose.draft);
+      tx.update(financialOnboardingProgress)
+        .set({
+          draftData: serializeDraft(result.draft),
+          reentryFlag: false,
+          finishedAt: now,
+          updatedAt: now,
+        })
+        .where(eq(financialOnboardingProgress.userId, userId))
+        .run();
+      return result.counts;
+    });
 
     const fresh = await loadRow(userId);
-    logFinanceEvent("finance.wizard.complete", { userId });
+    logEvent("finance.wizard.complete", { userId, ...counts });
     return { ok: true, value: buildWizardState(fresh ?? existing) };
   } catch (err) {
-    logFinanceError("finance.wizard.complete.error", err);
+    logError("finance.wizard.complete.error", err);
     if (err instanceof WizardServiceError) return { ok: false, error: err.failure };
     return { ok: false, error: toWizardFailure(err) };
   }
@@ -245,10 +265,10 @@ export async function skipWizard(): Promise<WizardServiceResult<WizardState>> {
       });
     }
     const fresh = await loadRow(userId);
-    logFinanceEvent("finance.wizard.skip", { userId });
+    logEvent("finance.wizard.skip", { userId });
     return { ok: true, value: buildWizardState(fresh!) };
   } catch (err) {
-    logFinanceError("finance.wizard.skip.error", err);
+    logError("finance.wizard.skip.error", err);
     if (err instanceof WizardServiceError) return { ok: false, error: err.failure };
     return { ok: false, error: toWizardFailure(err) };
   }

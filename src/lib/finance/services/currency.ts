@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
-import { getDb } from "../../auth/backend/db/client";
-import { users } from "../../auth/backend/db/schema";
-import { logFinanceError } from "../lib/log";
+import { getDb } from "@/lib/db/client";
+import { users } from "@/lib/db/schema";
+import { logError } from "@/lib/shared/log";
 import {
   type CurrencyContext,
   normalizeCurrencyCode,
@@ -36,7 +36,7 @@ export async function getBaseCurrency(
       baseCountry: rows[0].baseCountry?.toUpperCase() ?? null,
     };
   } catch (err) {
-    logFinanceError("finance.currency.read.error", err, { userId });
+    logError("finance.currency.read.error", err, { userId });
     return { userId, baseCurrency: null, baseCountry: null };
   }
 }

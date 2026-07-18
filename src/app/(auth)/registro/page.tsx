@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getCurrentSession } from "@/lib/auth/backend/services/session";
+import { getCurrentSession } from "@/lib/auth/services/session";
 import { RegistrationWizard } from "./registration-wizard";
 
 export const metadata: Metadata = {

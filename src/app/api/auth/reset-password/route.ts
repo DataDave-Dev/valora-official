@@ -1,3 +1,3 @@
-import { POST } from "@/lib/auth/backend/handlers/reset-password-route";
+import { POST } from "@/lib/auth/handlers/reset-password-route";
 
 export { POST };

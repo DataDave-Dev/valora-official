@@ -15,10 +15,9 @@ export type AppShellViewProps = {
 export function AppShellView({
   title,
   description,
-  cta,
   children,
 }: AppShellViewProps) {
-  useViewHeader({ title, cta });
+  useViewHeader({ title });
 
   return (
     <div className="flex flex-col gap-6">

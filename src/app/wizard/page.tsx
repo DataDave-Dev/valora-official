@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { getCurrentSession } from "@/lib/auth/backend/services/session";
+import { getCurrentSession } from "@/lib/auth/services/session";
 import { getWizardStateByUserId } from "@/lib/finance/services/wizard";
-import { ensureUserCatalog } from "@/lib/finance/catalog";
+import { ensureUserCatalog } from "@/lib/finance/services/catalog";
 import { FinancialWizard } from "./financial-wizard";
 
 export const dynamic = "force-dynamic";

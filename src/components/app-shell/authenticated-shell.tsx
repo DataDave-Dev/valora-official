@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 type AuthenticatedShellProps = {
   user: {
     email: string;
+    image?: string | null;
   };
   auth?: SidebarAuth;
   children: React.ReactNode;

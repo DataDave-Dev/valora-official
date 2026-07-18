@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveEntityCurrency } from "./currency";
-import { formatMoney } from "../ui/format";
+import { formatMoney } from "../client/format";
 
 function digitsOnly(value: string): string {
   return value.replace(/\D/g, "");

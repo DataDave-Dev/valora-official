@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useAuthState, type AuthState } from "@/lib/auth/states";
+import { useAuthState, type AuthState } from "@/lib/auth/client/states";
 import { Step1Auth } from "./step-1-auth";
 import { Step2Preferences } from "./step-2-preferences";
 

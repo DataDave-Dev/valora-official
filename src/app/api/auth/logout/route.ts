@@ -1,3 +1,3 @@
-import { POST } from "@/lib/auth/backend/handlers/logout-route";
+import { POST } from "@/lib/auth/handlers/logout-route";
 
 export { POST };

@@ -9,12 +9,14 @@ import {
   CircleDollarSign,
   Goal,
   Home,
+  Landmark,
   Settings as SettingsIcon,
   Wallet,
 } from "lucide-react";
 import { cn, firstName } from "@/lib/utils";
 import { BrandMark } from "@/components/brand-mark";
 import { LogoutButton } from "@/components/app-shell/logout-button";
+import { UserAvatar } from "./user-avatar";
 import {
   SIDEBAR_NAVIGATION,
   isNavGroup,
@@ -32,6 +34,7 @@ import { defaultSidebarAuth, type SidebarAuth } from "@/lib/app-shell/sidebar-au
 const ICONS: Record<NavIconKey, typeof Home> = {
   home: Home,
   movements: Wallet,
+  accounts: Landmark,
   budgets: CircleDollarSign,
   goals: Goal,
   reports: BarChart3,
@@ -39,7 +42,7 @@ const ICONS: Record<NavIconKey, typeof Home> = {
 };
 
 type SidebarNavProps = {
-  user: { email: string };
+  user: { email: string; image?: string | null };
   isCollapsed?: boolean;
   auth?: SidebarAuth;
 };
@@ -61,6 +64,7 @@ export function SidebarNav({ user, isCollapsed = false, auth }: SidebarNavProps)
   const pathname = usePathname() ?? "/";
   const active = useMemo(() => resolveActiveByPath(pathname), [pathname]);
   const [manualOpenId, setManualOpenId] = useState<NavItemId | null>(null);
+  const [lastPathname, setLastPathname] = useState(pathname);
 
   const resolvedAuth = auth ?? defaultSidebarAuth();
   const visibleEntries = useMemo(
@@ -68,11 +72,20 @@ export function SidebarNav({ user, isCollapsed = false, auth }: SidebarNavProps)
     [resolvedAuth],
   );
 
-  const openId = active.groupId ?? manualOpenId;
+  // Manual toggle gana sobre el grupo activo: sin esto, estando en una vista
+  // cuyo grupo esta activo (p. ej. Configuracion) no se podia expandir otro
+  // grupo (p. ej. Movimientos) para navegar. null = seguir al grupo activo.
+  const openId = manualOpenId ?? active.groupId;
 
   const handleToggle = useCallback((id: NavItemId) => {
     setManualOpenId((current) => (current === id ? null : id));
   }, []);
+
+  // Al cambiar de ruta, volver a seguir al grupo activo (limpia toggles viejos).
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    if (manualOpenId !== null) setManualOpenId(null);
+  }
 
   const initials = useMemo(() => initialsFromEmail(user.email), [user.email]);
   const displayName = useMemo(
@@ -178,12 +191,11 @@ export function SidebarNav({ user, isCollapsed = false, auth }: SidebarNavProps)
             className="flex items-center justify-center"
             title={displayName}
           >
-            <div
-              aria-hidden="true"
-              className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-[11px] font-semibold text-primary-foreground ring-1 ring-inset ring-primary/20"
-            >
-              {initials}
-            </div>
+            <UserAvatar
+              image={user.image}
+              initials={initials}
+              className="size-8 text-[11px]"
+            />
           </div>
         ) : (
           <>
@@ -191,12 +203,11 @@ export function SidebarNav({ user, isCollapsed = false, auth }: SidebarNavProps)
               Sesion
             </p>
             <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-              <div
-                aria-hidden="true"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-xs font-semibold text-primary-foreground shadow-sm ring-1 ring-inset ring-primary/20"
-              >
-                {initials}
-              </div>
+              <UserAvatar
+                image={user.image}
+                initials={initials}
+                className="size-9 shrink-0 text-xs shadow-sm"
+              />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">
                   {displayName}

@@ -6,12 +6,12 @@ import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { initialResetPasswordState } from "@/lib/auth/backend/handlers/form-states";
-import { resetPasswordAction } from "@/lib/auth/backend/handlers/actions";
+import { initialResetPasswordState } from "@/lib/auth/client/form-states";
+import { resetPasswordAction } from "@/lib/auth/handlers/actions";
 import {
   validatePasswordStrength,
   type AuthFieldError,
-} from "@/lib/auth/validation";
+} from "@/lib/auth/domain/validation";
 
 function FieldError({
   id,
