@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Landmark, Loader2, Pencil, Plus, Power, RotateCcw, Wallet } from "lucide-react";
+import { Loader2, Pencil, Plus, Power, RotateCcw, SlidersHorizontal, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { AppShellView } from "@/components/app-shell/app-shell-view";
@@ -10,7 +10,14 @@ import { Popup } from "@/components/ui/popup";
 import { Field, FieldGroup, Select, TextInput } from "@/app/wizard/components/field";
 import { COUNTRY_OPTIONS } from "@/lib/finance/domain/countries";
 import { formatMoney } from "@/lib/finance/client/format";
-import { ACCOUNT_TYPE_DESCRIPTIONS, ACCOUNT_TYPE_LABELS, type AccountType } from "@/app/wizard/wizard-constants";
+import {
+  accountFiltersToParams,
+  countActiveAccountFilters,
+  DEFAULT_ACCOUNT_FILTERS,
+  filterAccounts,
+  type AccountFilters,
+} from "@/lib/finance/client/account-filters";
+import { ACCOUNT_TYPE_LABELS, type AccountType } from "@/app/wizard/wizard-constants";
 
 type AccountStatus = "active" | "inactive";
 
@@ -62,6 +69,7 @@ type AccountPayload = {
 type Props = {
   accounts: AccountViewModel[];
   initialOpenCreate: boolean;
+  initialFilters: AccountFilters;
 };
 
 type ApiSuccess = { ok: true; account: AccountViewModel };
@@ -173,10 +181,11 @@ function balanceLabel(account: AccountViewModel): string {
   return "Sin saldo registrado";
 }
 
-export function CuentasClient({ accounts: initialAccounts, initialOpenCreate }: Props) {
+export function CuentasClient({ accounts: initialAccounts, initialOpenCreate, initialFilters }: Props) {
   const router = useRouter();
   const [accounts, setAccounts] = useState(() => sortAccounts(initialAccounts));
-  const [filter, setFilter] = useState<"active" | "inactive" | "all">("active");
+  const [filters, setFilters] = useState<AccountFilters>(initialFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [editorOpen, setEditorOpen] = useState(initialOpenCreate);
   const [editing, setEditing] = useState<AccountViewModel | null>(null);
   const [form, setForm] = useState<AccountFormState>(EMPTY_FORM);
@@ -186,26 +195,36 @@ export function CuentasClient({ accounts: initialAccounts, initialOpenCreate }: 
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<{ variant: "success" | "error"; title: string; message: string } | null>(null);
 
+  // Al cerrar el editor abierto por `?nueva=1` se limpia ese parámetro, pero se conservan
+  // los filtros: quitarlos aquí descartaría la búsqueda que el usuario tenía puesta.
   useEffect(() => {
     if (!editorOpen && initialOpenCreate) {
-      router.replace("/cuentas", { scroll: false });
+      const query = accountFiltersToParams(filters).toString();
+      router.replace(query ? `/cuentas?${query}` : "/cuentas", { scroll: false });
     }
-  }, [editorOpen, initialOpenCreate, router]);
+  }, [editorOpen, initialOpenCreate, filters, router]);
 
-  const visibleAccounts = useMemo(() => {
-    if (filter === "all") return accounts;
-    return accounts.filter((account) => account.status === filter);
-  }, [accounts, filter]);
+  const visibleAccounts = useMemo(() => filterAccounts(accounts, filters), [accounts, filters]);
+  const activeFilters = countActiveAccountFilters(filters);
 
-  const summary = useMemo(() => {
-    const currencies = [...new Set(accounts.map((account) => account.currency))];
-    return {
-      total: accounts.length,
-      active: accounts.filter((account) => account.status === "active").length,
-      inactive: accounts.filter((account) => account.status === "inactive").length,
-      currencies,
-    };
-  }, [accounts]);
+  // Solo las monedas que el usuario tiene: ofrecer el catálogo ISO completo garantiza
+  // estados vacíos para cualquier moneda que no use.
+  const availableCurrencies = useMemo(
+    () => [...new Set(accounts.map((account) => account.currency))].sort(),
+    [accounts],
+  );
+
+  /** Los filtros viven en la URL para que recargar o compartirla reproduzca la vista. */
+  function updateFilters(next: AccountFilters): void {
+    setFilters(next);
+    const params = accountFiltersToParams(next);
+    const query = params.toString();
+    router.replace(query ? `/cuentas?${query}` : "/cuentas", { scroll: false });
+  }
+
+  function setFilter<K extends keyof AccountFilters>(key: K, value: AccountFilters[K]): void {
+    updateFilters({ ...filters, [key]: value });
+  }
 
   function openCreate() {
     setEditing(null);
@@ -338,57 +357,126 @@ export function CuentasClient({ accounts: initialAccounts, initialOpenCreate }: 
         description="Crea, edita y administra las cuentas financieras del usuario sin volver al onboarding."
         cta={{ label: "Nueva cuenta", href: "/cuentas?nueva=1" }}
       >
-        <section className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_320px]">
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                aria-expanded={filtersOpen}
+                aria-controls="account-filters"
+                onClick={() => setFiltersOpen((current) => !current)}
+              >
+                <SlidersHorizontal className="size-4" aria-hidden="true" />
+                Filtros
+                {activeFilters > 0 ? (
+                  <span className="ml-1 inline-flex size-5 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                    {activeFilters}
+                    <span className="sr-only"> filtros activos</span>
+                  </span>
+                ) : null}
+              </Button>
+              {activeFilters > 0 ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => updateFilters(DEFAULT_ACCOUNT_FILTERS)}
+                >
+                  Limpiar filtros
+                </Button>
+              ) : null}
+            </div>
+            <Button type="button" onClick={openCreate}>
+              <Plus className="size-4" aria-hidden="true" />
+              Nueva cuenta
+            </Button>
+          </div>
+
+          {filtersOpen ? (
+            <section
+              id="account-filters"
+              aria-label="Filtros de cuentas"
+              className="grid gap-4 rounded-2xl border border-border bg-card px-5 py-5 shadow-sm sm:grid-cols-2 xl:grid-cols-4"
+            >
+              <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-muted-foreground sm:col-span-2 xl:col-span-1">
+                Buscar
+                <TextInput
+                  value={filters.q}
+                  placeholder="Nombre, banco, alias o ****1234"
+                  onChange={(event) => setFilter("q", event.target.value)}
+                />
+              </label>
+              <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+                Tipo
+                <Select value={filters.type} onChange={(event) => setFilter("type", event.target.value)}>
+                  <option value="">Todos los tipos</option>
+                  {(Object.keys(ACCOUNT_TYPE_LABELS) as AccountType[]).map((type) => (
+                    <option key={type} value={type}>
+                      {ACCOUNT_TYPE_LABELS[type]}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+                Moneda
+                <Select
+                  value={filters.currency}
+                  onChange={(event) => setFilter("currency", event.target.value)}
+                >
+                  <option value="">Todas las monedas</option>
+                  {availableCurrencies.map((currency) => (
+                    <option key={currency} value={currency}>
+                      {currency}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+                Estado
+                <Select
+                  value={filters.status}
+                  onChange={(event) =>
+                    setFilter("status", event.target.value as AccountFilters["status"])
+                  }
+                >
+                  <option value="active">Activas</option>
+                  <option value="inactive">Inactivas</option>
+                  <option value="all">Todas</option>
+                </Select>
+              </label>
+            </section>
+          ) : null}
+
           <div className="space-y-4">
             <section className="rounded-2xl border border-border bg-card shadow-sm">
-              <header className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="text-lg font-semibold text-foreground">Cuentas del usuario</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {summary.total === 0
-                      ? "Aun no hay cuentas registradas."
-                      : `${summary.total} cuenta${summary.total === 1 ? "" : "s"} registrada${summary.total === 1 ? "" : "s"}.`}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {(["active", "inactive", "all"] as const).map((value) => (
-                    <Button
-                      key={value}
-                      type="button"
-                      variant={filter === value ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setFilter(value)}
-                    >
-                      {value === "active"
-                        ? "Activas"
-                        : value === "inactive"
-                          ? "Inactivas"
-                          : "Todas"}
-                    </Button>
-                  ))}
-                  <Button type="button" onClick={openCreate}>
-                    <Plus className="size-4" aria-hidden="true" />
-                    Nueva cuenta
-                  </Button>
-                </div>
-              </header>
-
               {visibleAccounts.length === 0 ? (
                 <div className="flex flex-col items-center px-5 py-12 text-center">
                   <Wallet className="size-8 text-muted-foreground" aria-hidden="true" />
                   <p className="mt-4 font-medium text-foreground">
-                    {summary.total === 0
+                    {accounts.length === 0
                       ? "Todavia no has cargado cuentas"
                       : "No hay cuentas para este filtro"}
                   </p>
                   <p className="mt-1 max-w-md text-sm text-muted-foreground">
-                    {summary.total === 0
+                    {accounts.length === 0
                       ? "Si omitiste este paso en el wizard, puedes crear tu primera cuenta desde aqui."
-                      : "Cambia el filtro o crea una nueva cuenta para seguir."}
+                      : "Ajusta o limpia los filtros para ver mas cuentas."}
                   </p>
-                  <Button type="button" className="mt-5" onClick={openCreate}>
-                    Agregar cuenta
-                  </Button>
+                  <div className="mt-5 flex flex-wrap justify-center gap-2">
+                    <Button type="button" onClick={openCreate}>
+                      Agregar cuenta
+                    </Button>
+                    {accounts.length > 0 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => updateFilters(DEFAULT_ACCOUNT_FILTERS)}
+                      >
+                        Limpiar filtros
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
               ) : (
                 <ul className="divide-y divide-border">
@@ -420,9 +508,6 @@ export function CuentasClient({ accounts: initialAccounts, initialOpenCreate }: 
                           {account.institution}
                           {account.alias ? ` · ${account.alias}` : ""}
                           {account.lastFourDigits ? ` · ****${account.lastFourDigits}` : ""}
-                        </p>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                          {ACCOUNT_TYPE_DESCRIPTIONS[account.type]}
                         </p>
                         {account.notes ? (
                           <p className="mt-2 text-sm text-muted-foreground">{account.notes}</p>
@@ -480,42 +565,6 @@ export function CuentasClient({ accounts: initialAccounts, initialOpenCreate }: 
               )}
             </section>
           </div>
-
-          <aside className="space-y-4">
-            <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-              <div className="flex items-center gap-2">
-                <Landmark className="size-5 text-primary" aria-hidden="true" />
-                <h2 className="font-semibold text-foreground">Resumen</h2>
-              </div>
-              <dl className="mt-4 space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">Total de cuentas</dt>
-                  <dd className="font-medium text-foreground">{summary.total}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">Activas</dt>
-                  <dd className="font-medium text-foreground">{summary.active}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">Inactivas</dt>
-                  <dd className="font-medium text-foreground">{summary.inactive}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">Monedas</dt>
-                  <dd className="text-right font-medium text-foreground">
-                    {summary.currencies.length === 0 ? "—" : summary.currencies.join(", ")}
-                  </dd>
-                </div>
-              </dl>
-            </section>
-
-            <section className="rounded-2xl border border-dashed border-border bg-muted/30 p-5">
-              <h2 className="font-semibold text-foreground">Como usar este modulo</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Si el usuario omitio sus cuentas al iniciar el perfil, puede crearlas aqui. Si ya las capturo desde el wizard, aqui las puede mantener al dia sin reabrir onboarding.
-              </p>
-            </section>
-          </aside>
         </section>
       </AppShellView>
 
