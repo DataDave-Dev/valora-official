@@ -14,12 +14,16 @@ export function LogoutButton({ className }: LogoutButtonProps) {
   return (
     <button
       type="button"
-      onClick={logout}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        logout();
+      }}
       disabled={isPending}
       aria-label="Cerrar sesion"
       title="Cerrar sesion"
       className={cn(
-        "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground",
+        "relative z-10 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground",
         "transition-colors duration-150",
         "hover:bg-destructive/10 hover:text-destructive",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",

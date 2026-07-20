@@ -21,6 +21,7 @@ export type LoginResult = LoginOk | { ok: false; error: AuthFailure };
 export async function loginWithPassword(input: {
   email: string;
   password: string;
+  rememberMe?: boolean;
 }): Promise<LoginResult> {
   const email = input.email.trim().toLowerCase();
   const ip = await getClientIp();
@@ -41,7 +42,7 @@ export async function loginWithPassword(input: {
   try {
     const hdrs = await headers();
     const result = await auth.api.signInEmail({
-      body: { email, password: input.password },
+      body: { email, password: input.password, rememberMe: input.rememberMe ?? true },
       headers: hdrs,
       returnHeaders: true,
     });
