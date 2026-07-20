@@ -32,6 +32,7 @@ export async function loginAction(
 ): Promise<LoginFormState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const rememberMe = formData.get("rememberMe") === "on";
 
   const validationErrors = validateLoginInput({ email, password });
   if (validationErrors.length > 0) {
@@ -42,7 +43,7 @@ export async function loginAction(
     };
   }
 
-  const result = await loginWithPassword({ email, password });
+  const result = await loginWithPassword({ email, password, rememberMe });
   if (result.ok) {
     redirect(result.session.destination);
   }

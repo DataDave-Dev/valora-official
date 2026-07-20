@@ -119,12 +119,24 @@ function validateCurrency(raw: unknown, errors: MovementFieldError[]): string {
   return value;
 }
 
+function startOfUtcDay(value: Date): number {
+  return Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate());
+}
+
 function validateOccurredAt(raw: unknown, errors: MovementFieldError[]): string {
   if (typeof raw !== "string" || Number.isNaN(Date.parse(raw))) {
     errors.push({ field: "occurredAt", message: "Selecciona una fecha valida." });
     return "";
   }
-  return new Date(raw).toISOString();
+  const date = new Date(raw);
+  // Se compara por dia UTC, no por instante: el cliente ancla la fecha elegida a las 12:00
+  // locales, asi que registrar un movimiento de hoy por la manana caeria "en el futuro"
+  // si se comparara contra el reloj. Un movimiento pasado siempre se acepta.
+  if (startOfUtcDay(date) > startOfUtcDay(new Date())) {
+    errors.push({ field: "occurredAt", message: "La fecha no puede ser futura." });
+    return "";
+  }
+  return date.toISOString();
 }
 
 /** Validates and normalizes untrusted movement input at the API boundary. */

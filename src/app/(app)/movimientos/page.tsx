@@ -58,7 +58,6 @@ export default async function MovimientosPage({
           occurredAt: item.occurredAt.toISOString(),
           cancelledAt: item.cancelledAt?.toISOString() ?? null,
         })),
-        summary: result.summary,
         pagination: result.pagination,
       }}
       initialQuery={params.toString()}

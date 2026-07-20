@@ -198,27 +198,35 @@ export function SidebarNav({ user, isCollapsed = false, auth }: SidebarNavProps)
             />
           </div>
         ) : (
-          <>
-            <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/80">
-              Sesion
-            </p>
-            <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <Link
+            href="/configuracion/perfil"
+            className={cn(
+              "group/session relative flex items-center gap-2.5 rounded-lg px-2 py-1.5",
+              "transition-colors duration-150 hover:bg-muted/70",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            )}
+          >
+            <span className="relative shrink-0">
               <UserAvatar
                 image={user.image}
                 initials={initials}
-                className="size-9 shrink-0 text-xs shadow-sm"
+                className="size-8 text-[11px]"
               />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-foreground">
-                  {displayName}
-                </p>
-                <p className="truncate text-[11px] text-muted-foreground">
-                  Sesion activa
-                </p>
-              </div>
-              <LogoutButton />
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-0.5 -right-0.5 size-2 rounded-full bg-emerald-500 ring-2 ring-sidebar"
+              />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-foreground">
+                {displayName}
+              </p>
+              <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+                Sesion activa
+              </p>
             </div>
-          </>
+            <LogoutButton className="opacity-70 transition-opacity duration-150 group-hover/session:opacity-100" />
+          </Link>
         )}
       </div>
     </nav>
