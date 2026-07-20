@@ -35,6 +35,29 @@ describe("validateMovementInput", () => {
       });
     }
   });
+
+  it("rejects a future date but accepts today and the past", () => {
+    const dayInMs = 86_400_000;
+    const atNoonUtc = (offsetDays: number) => {
+      const date = new Date(Date.now() + offsetDays * dayInMs);
+      return new Date(
+        Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12),
+      ).toISOString();
+    };
+
+    const future = validateMovementInput({ ...validMovement, occurredAt: atNoonUtc(1) });
+    expect(future.ok).toBe(false);
+    if (!future.ok) {
+      expect(future.errors).toContainEqual({
+        field: "occurredAt",
+        message: "La fecha no puede ser futura.",
+      });
+    }
+
+    // Un movimiento de hoy debe pasar sin importar la hora del dia en que se registre.
+    expect(validateMovementInput({ ...validMovement, occurredAt: atNoonUtc(0) }).ok).toBe(true);
+    expect(validateMovementInput({ ...validMovement, occurredAt: atNoonUtc(-1) }).ok).toBe(true);
+  });
 });
 
 describe("parseMovementListFilters", () => {
