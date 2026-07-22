@@ -149,10 +149,6 @@ export function LoginForm({ confirmation }: { confirmation: boolean }) {
   const unverifiedEmail =
     state.status === "unverified" && state.email ? state.email : null;
 
-  function startGoogleOAuth(): void {
-    window.location.href = "/api/auth/sign-in/google?callbackURL=/post-auth";
-  }
-
   return (
     <>
       {confirmation && (

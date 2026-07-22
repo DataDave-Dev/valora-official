@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Plugin/agent template files, not app code.
+    ".agents/**",
   ]),
   ...storybook.configs["flat/recommended"],
   {
@@ -31,6 +33,14 @@ const eslintConfig = defineConfig([
       ],
       "jsx-a11y/heading-has-content": "error",
       "jsx-a11y/anchor-is-valid": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
     },
   },
 ]);
