@@ -159,16 +159,17 @@ function ConfirmCurrencyDialog({
   }, [onCancel]);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="currency-confirm-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onCancel}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
+        aria-hidden="true"
+        onClick={onCancel}
+        className="absolute inset-0 bg-black/50"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="currency-confirm-title"
+        className="relative w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-xl"
       >
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-yellow-600 dark:text-yellow-400" />

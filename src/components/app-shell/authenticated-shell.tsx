@@ -31,9 +31,13 @@ export function AuthenticatedShell({ user, auth, children }: AuthenticatedShellP
   return (
     <div className="min-h-dvh bg-muted/30 text-foreground">
       <div className="mx-auto grid min-h-dvh w-full max-w-[1600px] grid-cols-1 lg:grid-cols-[auto_minmax(0,1fr)]">
+        {/* Hover/focus expand is decorative: nav stays reachable collapsed. */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
         <aside
           onMouseEnter={() => setIsSidebarHovered(true)}
           onMouseLeave={() => setIsSidebarHovered(false)}
+          onFocusCapture={() => setIsSidebarHovered(true)}
+          onBlurCapture={() => setIsSidebarHovered(false)}
           data-collapsed={!isSidebarHovered || undefined}
           aria-label="Navegacion principal colapsable"
           className={cn(

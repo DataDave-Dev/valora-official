@@ -12,7 +12,7 @@ export type StepHeaderProps = {
 export function StepHeader({ title, description, className }: StepHeaderProps) {
   return (
     <header className={cn("space-y-1.5", className)}>
-      <h3 className="text-base font-semibold text-foreground">{title}</h3>
+      <h2 className="text-base font-semibold text-foreground">{title}</h2>
       {description && (
         <p className="text-sm leading-relaxed text-muted-foreground">
           {description}

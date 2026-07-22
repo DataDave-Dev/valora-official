@@ -450,6 +450,7 @@ export function CuentasClient({ accounts: initialAccounts, initialOpenCreate, in
 
           <div className="space-y-4">
             <section className="rounded-2xl border border-border bg-card shadow-sm">
+              <h2 className="sr-only">Listado de cuentas</h2>
               {visibleAccounts.length === 0 ? (
                 <div className="flex flex-col items-center px-5 py-12 text-center">
                   <Wallet className="size-8 text-muted-foreground" aria-hidden="true" />

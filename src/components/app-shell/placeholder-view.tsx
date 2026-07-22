@@ -24,9 +24,9 @@ export function PlaceholderView({
       <section className="rounded-2xl border border-dashed border-border bg-card/40 p-6 shadow-sm sm:p-8">
         <header className="mb-4 flex items-center gap-2">
           <span className="inline-flex h-2 w-2 rounded-full bg-yellow-500/80" aria-hidden="true" />
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Vista placeholder
-          </p>
+          </h2>
         </header>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Esta vista forma parte del shell autenticado y mantiene el contrato
