@@ -113,6 +113,7 @@ describe("materializeWizardDraft", () => {
         monthly_total REAL, currency TEXT NOT NULL, period_start INTEGER,
         period_end INTEGER, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
       );
+      CREATE UNIQUE INDEX budgets_user_period_unique ON budgets (user_id, period_start);
       CREATE TABLE budget_category_amounts (
         id TEXT PRIMARY KEY, budget_id TEXT NOT NULL, category_id TEXT NOT NULL,
         amount REAL NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
@@ -187,6 +188,22 @@ describe("materializeWizardDraft", () => {
       amounts: 1,
       goals: 1,
     });
+  });
+
+  it("materializes the budget against the month onboarding is completed in", async () => {
+    const { materializeWizardDraft } = await import("./wizard-materialize");
+    const { currentBudgetMonth } = await import("../domain/budget");
+
+    await materializeWizardDraft(USER, draft);
+
+    const row = sqlite
+      .prepare("SELECT period_start, period_end FROM budgets")
+      .get() as { period_start: number; period_end: number };
+    const month = currentBudgetMonth();
+
+    // El periodo deja de ser NULL: el presupuesto pertenece a un mes concreto.
+    expect(row.period_start).toBe(Math.floor(month.periodStart.getTime() / 1000));
+    expect(row.period_end).toBe(Math.floor(month.periodEnd.getTime() / 1000));
   });
 
   it("resolves a goal's tmp account reference to the real row", async () => {
