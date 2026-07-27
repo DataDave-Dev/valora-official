@@ -99,7 +99,7 @@ export function StepBudgetGoals({
       <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <header className="flex items-start justify-between gap-3">
           <div>
-            <h4 className="text-sm font-semibold text-foreground">Presupuesto</h4>
+            <h3 className="text-sm font-semibold text-foreground">Presupuesto</h3>
             <p className="text-xs text-muted-foreground">
               Elige como quieres definir tu limite.
             </p>
@@ -176,7 +176,7 @@ export function StepBudgetGoals({
       <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <header className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h4 className="text-sm font-semibold text-foreground">Metas de ahorro</h4>
+            <h3 className="text-sm font-semibold text-foreground">Metas de ahorro</h3>
             <p className="text-xs text-muted-foreground">
               Nombre y monto objetivo son obligatorios.
             </p>

@@ -342,7 +342,11 @@ export const budgets = sqliteTable(
     periodEnd: integer("period_end", { mode: "timestamp" }),
     ...timestamps,
   },
-  (table) => [index("budgets_user_id_idx").on(table.userId)],
+  (table) => [
+    index("budgets_user_id_idx").on(table.userId),
+    // Un presupuesto por usuario y mes. `period_start` es el primer instante del mes en UTC.
+    uniqueIndex("budgets_user_period_unique").on(table.userId, table.periodStart),
+  ],
 );
 
 export const budgetCategoryAmounts = sqliteTable(

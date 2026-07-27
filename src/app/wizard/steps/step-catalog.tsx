@@ -450,7 +450,7 @@ function CategoryGroup({
     <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
       <header className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <h4 className="text-sm font-semibold text-foreground">{title}</h4>
+          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
           <p className="text-xs text-muted-foreground">
             {items.length} {items.length === 1 ? "categoria" : "categorias"}
           </p>

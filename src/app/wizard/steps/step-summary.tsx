@@ -72,7 +72,7 @@ export function StepSummary({
   return (
     <div className="space-y-6">
       <header className="space-y-1.5">
-        <h3 className="text-base font-semibold text-foreground">Resumen final</h3>
+        <h2 className="text-base font-semibold text-foreground">Resumen final</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Revisa lo que dejaste configurado. Puedes volver a cualquier paso
           para editar antes de cerrar.
@@ -341,7 +341,7 @@ function SummaryCard({
   return (
     <article className="rounded-xl border border-border bg-card p-4 shadow-sm">
       <header className="mb-3 flex items-center justify-between gap-3">
-        <h4 className="text-sm font-semibold text-foreground">{title}</h4>
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
         <Button
           type="button"
           variant="ghost"

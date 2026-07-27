@@ -486,7 +486,7 @@ function MovementDayGroup({
         <h3 className="text-sm font-semibold text-foreground">{group.label}</h3>
         <p className="text-xs text-muted-foreground">{group.items.length} movimiento{group.items.length === 1 ? "" : "s"}</p>
       </div>
-      <div className="divide-y divide-border/70">
+      <ul className="divide-y divide-border/70">
         {group.items.map((item) => (
           <MovementRow
             key={item.id}
@@ -496,14 +496,14 @@ function MovementDayGroup({
             onCancel={onCancel}
           />
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
 function MovementRow({ item, onEdit, onDuplicate, onCancel }: { item: MovementItem; onEdit: (item: MovementItem) => void; onDuplicate: (item: MovementItem) => void; onCancel: (item: MovementItem) => void }) {
   return (
-    <article className={cn("px-5 py-4 transition-colors hover:bg-muted/20", item.status === "cancelled" && "bg-muted/20 text-muted-foreground")}>
+    <li className={cn("px-5 py-4 transition-colors hover:bg-muted/20", item.status === "cancelled" && "bg-muted/20 text-muted-foreground")}>
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -528,7 +528,7 @@ function MovementRow({ item, onEdit, onDuplicate, onCancel }: { item: MovementIt
           <ActionsMenu item={item} onEdit={onEdit} onDuplicate={onDuplicate} onCancel={onCancel} />
         </div>
       </div>
-    </article>
+    </li>
   );
 }
 
@@ -750,6 +750,7 @@ function MovementEditorDialog({
 
   return (
     <div
+      role="presentation"
       className="fixed inset-0 z-40 flex items-end bg-black/40 p-4 sm:items-center sm:justify-center"
       onKeyDown={(event) => {
         if (event.key === "Escape") onClose();
@@ -940,5 +941,7 @@ function CancelDialog({ item, onClose, onCancelled }: { item: MovementItem; onCl
     return () => dialog?.close();
   }, []);
   async function submit(event: React.FormEvent): Promise<void> { event.preventDefault(); if (!reason.trim()) { setError("Indica el motivo de la cancelación."); return; } setSubmitting(true); setError(null); try { const response = await fetch(`/api/movimientos/${item.id}/cancel`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }) }); const body: unknown = await response.json().catch(() => null); if (!response.ok) { setError(fieldErrors(body).find((item) => item.field === "reason")?.message ?? errorMessage(body, "No pudimos cancelar el movimiento.")); return; } await onCancelled(); } catch { setError("Error de red. Intenta de nuevo."); } finally { setSubmitting(false); } }
+  // Backdrop click closes; keyboard users close via Escape (native dialog onCancel).
+  // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
   return <dialog ref={ref} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }} className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/50"><form onSubmit={(event) => void submit(event)}><div className="p-5"><h2 className="font-semibold">Cancelar movimiento</h2><p className="mt-2 text-sm text-muted-foreground">Cancelarás <strong className="text-foreground">{item.description}</strong> por {formatMoney(item.amount, item.currency)}. Se conservará el registro para trazabilidad.</p><label className="mt-5 flex flex-col gap-2 text-sm font-medium" htmlFor="cancellation-reason">Motivo de cancelación<textarea id="cancellation-reason" autoFocus className={cn(inputClass, "h-24 py-2", error && "border-destructive")} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "cancellation-reason-error" : undefined} /></label>{error && <p id="cancellation-reason-error" role="alert" className="mt-2 text-sm text-destructive">{error}</p>}</div><footer className="flex justify-end gap-2 border-t border-border px-5 py-4"><Button type="button" variant="ghost" disabled={submitting} onClick={onClose}>Volver</Button><Button type="submit" variant="destructive" disabled={submitting}>{submitting ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <CircleX aria-hidden="true" />}Confirmar cancelación</Button></footer></form></dialog>;
 }

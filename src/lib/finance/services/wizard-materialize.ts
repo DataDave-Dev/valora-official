@@ -19,6 +19,7 @@ import type {
   SavingsGoalDraft,
   WizardDraft,
 } from "../domain/wizard";
+import { currentBudgetMonth } from "../domain/budget";
 import { persistAccountsIn } from "./accounts";
 
 export type MaterializeCounts = {
@@ -214,17 +215,22 @@ function persistBudgetGoals(
 
   if (budgetGoals.budget) {
     const { budget } = budgetGoals;
-    // One budget per user: the draft models it as a singleton.
+    // One budget per user and month. The draft carries no period, so onboarding
+    // materializes it against the month it is completed in; later months start
+    // empty until the user creates them from /presupuestos.
+    const month = currentBudgetMonth(now);
     const existing = tx
       .select({ id: budgets.id })
       .from(budgets)
-      .where(eq(budgets.userId, userId))
+      .where(and(eq(budgets.userId, userId), eq(budgets.periodStart, month.periodStart)))
       .get();
 
     const fields = {
       scope: budget.scope,
       monthlyTotal: budget.monthlyTotal ?? null,
       currency: budget.currency,
+      periodStart: month.periodStart,
+      periodEnd: month.periodEnd,
     };
 
     let budgetId: string;
